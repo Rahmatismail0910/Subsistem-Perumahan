@@ -1,0 +1,309 @@
+﻿
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profil USER | Subsistem Perumahan PT ABC</title>
+    <link rel="stylesheet" href="{% static 'css/user.css' %}">
+</head>
+<body>
+
+<div class="admin-layout">
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-mark">P</div>
+            <div class="brand-name">
+                PT ABC
+                <small>SUBSISTEM PERUMAHAN</small>
+            </div>
+        </div>
+
+        <div class="nav-label">Menu utama</div>
+
+        <nav class="nav-menu">
+            <a href="{% url 'user_dashboard' %}" class="nav-link">
+                <span class="nav-icon">&#8962;</span>
+                Dashboard
+            </a>
+
+            <a href="{% url 'user_history' %}" class="nav-link">
+                <span class="nav-icon">&#9670;</span>
+                History & Rekapitulasi
+            </a>
+
+            <a href="{% url 'user_notifications' %}" class="nav-link">
+                <span class="nav-icon">&#9827;</span>
+                Notifikasi
+            </a>
+
+            <a href="{% url 'user_profile' %}" class="nav-link active">
+                <span class="nav-icon">&#9825;</span>
+                Profil
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="admin-profile-dropdown" id="userProfileDropdown">
+                <div class="dropdown-heading">Profil USER</div>
+
+                <div class="dropdown-profile">
+                    <div class="dropdown-avatar">
+                        {{ pegawai.nama_lengkap|first|upper }}
+                    </div>
+                    <div class="dropdown-user-info">
+                        <strong>{{ pegawai.nama_lengkap }}</strong>
+                        <span>Karyawan USER</span>
+                    </div>
+                </div>
+
+                <div class="dropdown-details">
+                    <div class="detail-row">
+                        <span>ID Karyawan</span>
+                        <strong>{{ pegawai.id_karyawan }}</strong>
+                    </div>
+                    <div class="detail-row">
+                        <span>Username</span>
+                        <strong>{{ akun.username }}</strong>
+                    </div>
+                    <div class="detail-row">
+                        <span>Email</span>
+                        <strong>{{ akun.email }}</strong>
+                    </div>
+                    <div class="detail-row">
+                        <span>Jenis Akun</span>
+                        <strong>{{ akun.jenis_akun }}</strong>
+                    </div>
+                </div>
+
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="dropdown-logout">
+                        Keluar dari Akun
+                    </button>
+                </form>
+            </div>
+
+            <button
+                type="button"
+                class="admin-profile admin-profile-trigger"
+                id="userProfileButton"
+                aria-expanded="false"
+                aria-controls="userProfileDropdown"
+            >
+                <div class="avatar">
+                    {{ pegawai.nama_lengkap|first|upper }}
+                </div>
+                <div class="profile-info">
+                    <strong>USER</strong>
+                    <span>{{ pegawai.nama_lengkap }}</span>
+                </div>
+                <span class="profile-chevron">&#8964;</span>
+            </button>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <h1>Profil Saya</h1>
+                <p>Informasi akun dan data karyawan</p>
+            </div>
+        </header>
+
+        <section class="page-content">
+            <div class="welcome-section">
+                <div>
+                    <h2>Informasi Profil</h2>
+                    <p>
+                        Berikut informasi akun dan data kepegawaian
+                        yang terdaftar pada sistem.
+                    </p>
+                </div>
+            </div>
+
+            <div class="content-card profile-overview">
+                <div class="profile-overview-avatar">
+                    {{ pegawai.nama_lengkap|first|upper }}
+                </div>
+                <div class="profile-overview-info">
+                    <h2>{{ pegawai.nama_lengkap }}</h2>
+                    <p>{{ akun.email }}</p>
+                    <span class="profile-account-label">KARYAWAN USER</span>
+                </div>
+            </div>
+
+            <div class="content-card profile-detail-card">
+                <div class="section-heading">
+                    <div>
+                        <h3>Data Pribadi dan Kepegawaian</h3>
+                        <p>Informasi identitas karyawan</p>
+                    </div>
+                </div>
+
+                <div class="profile-detail-grid">
+                    <div class="profile-detail-item">
+                        <span>ID Karyawan</span>
+                        <strong>{{ pegawai.id_karyawan }}</strong>
+                    </div>
+
+                    <div class="profile-detail-item">
+                        <span>Nama Lengkap</span>
+                        <strong>{{ pegawai.nama_lengkap }}</strong>
+                    </div>
+
+                    <div class="profile-detail-item">
+                        <span>Username</span>
+                        <strong>{{ akun.username }}</strong>
+                    </div>
+
+                    <div class="profile-detail-item">
+                        <span>Email</span>
+                        <strong>{{ akun.email }}</strong>
+                    </div>
+
+                    <div class="profile-detail-item">
+                        <span>Jenis Akun</span>
+                        <strong>{{ akun.get_jenis_akun_display|default:"USER" }}</strong>
+                    </div>
+
+                    <div class="profile-detail-item">
+                        <span>Golongan</span>
+                        <strong>{{ pegawai.golongan }}</strong>
+                    </div>
+
+                    <div class="profile-detail-item">
+                        <span>Tanggal Mulai Bekerja</span>
+                        <strong>
+                            {% if pegawai.tanggal_masuk %}
+                                {{ pegawai.tanggal_masuk|date:"d F Y" }}
+                            {% elif pegawai.tahun_masuk %}
+                                {{ pegawai.tahun_masuk }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </strong>
+                    </div>
+
+                    <div class="profile-detail-item">
+                        <span>Masa Kerja</span>
+                        <strong>{{ pegawai.masa_kerja }} tahun</strong>
+                    </div>
+
+                    <div class="profile-detail-item">
+                        <span>Status Kepegawaian</span>
+                        <strong>
+                            {% if pegawai.status_aktif %}
+                                Aktif
+                            {% else %}
+                                Tidak Aktif
+                            {% endif %}
+                        </strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content-card profile-detail-card">
+                <div class="section-heading">
+                    <div>
+                        <h3>Informasi Pembiayaan dan Rekening</h3>
+                        <p>Informasi nominal dan rekening terdaftar</p>
+                    </div>
+                </div>
+
+                <div class="profile-detail-grid">
+                    <div class="profile-detail-item">
+                        <span>Gaji</span>
+                        <strong>Rp {{ pegawai.gaji|floatformat:0 }}</strong>
+                    </div>
+
+                    <div class="profile-detail-item">
+                        <span>Cicilan Bulanan</span>
+                        <strong>
+                            {% if pegawai.cicilan_bulanan %}
+                                Rp {{ pegawai.cicilan_bulanan|floatformat:0 }}
+                            {% else %}
+                                Belum ditentukan
+                            {% endif %}
+                        </strong>
+                    </div>
+
+                    <div class="profile-detail-item">
+                        <span>Potongan Karyawan</span>
+                        <strong>Rp {{ pegawai.potongan_karyawan|floatformat:0 }}</strong>
+                    </div>
+
+                    <div class="profile-detail-item">
+                        <span>Subsidi Perusahaan</span>
+                        <strong>Rp {{ pegawai.subsidi_perusahaan|floatformat:0 }}</strong>
+                    </div>
+
+                    <div class="profile-detail-item profile-rekening-form">
+    <span>Pengaturan Rekening</span>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p class="form-success">{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
+    <form method="post" action="{% url 'user_profile' %}">
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label for="{{ form.nama_bank.id_for_label }}">Nama Bank</label>
+            {{ form.nama_bank }}
+            {% for error in form.nama_bank.errors %}
+                <small class="form-error">{{ error }}</small>
+            {% endfor %}
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.nomor_rekening.id_for_label }}">Nomor Rekening</label>
+            {{ form.nomor_rekening }}
+            {% for error in form.nomor_rekening.errors %}
+                <small class="form-error">{{ error }}</small>
+            {% endfor %}
+        </div>
+
+        <button type="submit" class="btn-primary">
+            Simpan Perubahan
+        </button>
+    </form>
+</div>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const profileButton = document.getElementById("userProfileButton");
+    const profileDropdown = document.getElementById("userProfileDropdown");
+
+    if (profileButton && profileDropdown) {
+        profileButton.addEventListener("click", function (event) {
+            event.stopPropagation();
+
+            const isOpen = profileDropdown.classList.toggle("show");
+            profileButton.setAttribute("aria-expanded", isOpen);
+        });
+
+        document.addEventListener("click", function (event) {
+            if (
+                !profileDropdown.contains(event.target) &&
+                !profileButton.contains(event.target)
+            ) {
+                profileDropdown.classList.remove("show");
+                profileButton.setAttribute("aria-expanded", "false");
+            }
+        });
+    }
+});
+</script>
+
+</body>
+</html>
+

@@ -1,0 +1,346 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard USER | Subsistem Perumahan PT ABC</title>
+    <link rel="stylesheet" href="{% static 'css/user.css' %}">
+</head>
+<body>
+
+<div class="admin-layout">
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-mark">P</div>
+            <div class="brand-name">
+                PT ABC
+                <small>SUBSISTEM PERUMAHAN</small>
+            </div>
+        </div>
+
+        <div class="nav-label">Menu utama</div>
+
+        <nav class="nav-menu">
+            <a href="{% url 'user_dashboard' %}" class="nav-link active">
+                <span class="nav-icon">&#8962;</span>
+                Dashboard
+            </a>
+
+            <a href="{% url 'user_history' %}" class="nav-link">
+                <span class="nav-icon">&#9670;</span>
+                History & Rekapitulasi
+            </a>
+
+            <a href="{% url 'user_notifications' %}" class="nav-link">
+                <span class="nav-icon">&#9827;</span>
+                Notifikasi
+            </a>
+
+            <a href="{% url 'user_profile' %}" class="nav-link">
+                <span class="nav-icon">&#9825;</span>
+                Profil
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="admin-profile-dropdown" id="userProfileDropdown">
+                <div class="dropdown-heading">Profil USER</div>
+
+                <div class="dropdown-profile">
+                    <div class="dropdown-avatar">
+                        {{ pegawai.nama_lengkap|first|upper }}
+                    </div>
+
+                    <div class="dropdown-user-info">
+                        <strong>{{ pegawai.nama_lengkap }}</strong>
+                        <span>Karyawan USER</span>
+                    </div>
+                </div>
+
+                <div class="dropdown-details">
+                    <div class="detail-row">
+                        <span>ID Karyawan</span>
+                        <strong>{{ pegawai.id_karyawan }}</strong>
+                    </div>
+
+                    <div class="detail-row">
+                        <span>Username</span>
+                        <strong>{{ request.user.username }}</strong>
+                    </div>
+
+                    <div class="detail-row">
+                        <span>Email</span>
+                        <strong>{{ request.user.email }}</strong>
+                    </div>
+
+                    <div class="detail-row">
+                        <span>Jenis Akun</span>
+                        <strong>{{ request.user.jenis_akun }}</strong>
+                    </div>
+                </div>
+
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="dropdown-logout">
+                        Keluar dari Akun
+                    </button>
+                </form>
+            </div>
+
+            <button
+                type="button"
+                class="admin-profile admin-profile-trigger"
+                id="userProfileButton"
+                aria-expanded="false"
+                aria-controls="userProfileDropdown"
+            >
+                <div class="avatar">
+                    {{ pegawai.nama_lengkap|first|upper }}
+                </div>
+
+                <div class="profile-info">
+                    <strong>USER</strong>
+                    <span>{{ pegawai.nama_lengkap }}</span>
+                </div>
+
+                <span class="profile-chevron">&#8964;</span>
+            </button>
+
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <div class="breadcrumb">
+                    Beranda / <strong>Dashboard</strong>
+                </div>
+                <div class="topbar-title">Dashboard USER</div>
+            </div>
+
+            <div class="topbar-right">
+                <div class="date-chip">
+                    {{ tanggal_sekarang|date:"d F Y" }}
+                </div>
+            </div>
+        </header>
+
+        <section class="welcome">
+            <h1>Selamat Datang, {{ pegawai.nama_lengkap }}</h1>
+            <p>
+                Pantau informasi kepegawaian, cicilan perumahan,
+                status pembayaran, dan riwayat pembayaran Anda.
+            </p>
+        </section>
+
+        <section class="stats-grid">
+
+            <article class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-label">Gaji Bulanan</div>
+                    <div class="stat-icon">Rp</div>
+                </div>
+                <div class="stat-number">
+                    Rp {{ pegawai.gaji|floatformat:0 }}
+                </div>
+                <div class="stat-note">
+                    Informasi gaji berdasarkan data kepegawaian
+                </div>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-label">Cicilan Bulanan</div>
+                    <div class="stat-icon">&#8962;</div>
+                </div>
+                <div class="stat-number">
+                    {% if pegawai.cicilan_bulanan %}
+                        Rp {{ pegawai.cicilan_bulanan|floatformat:0 }}
+                    {% else %}
+                        Belum ditentukan
+                    {% endif %}
+                </div>
+                <div class="stat-note">
+                    Besaran cicilan berdasarkan data akun Anda
+                </div>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-label">Pembayaran Lunas</div>
+                    <div class="stat-icon">&#10003;</div>
+                </div>
+                <div class="stat-number">
+                    {{ total_pembayaran_lunas }}
+                </div>
+                <div class="stat-note">
+                    Total pembayaran dengan status lunas
+                </div>
+            </article>
+
+        </section>
+
+        <section class="panel">
+            <div class="panel-header">
+                <div>
+                    <h2 class="panel-title">Status Pembayaran Bulan Ini</h2>
+                    <p class="panel-description">
+                        Informasi pembayaran cicilan untuk periode
+                        {{ periode_sekarang|date:"F Y" }}.
+                    </p>
+                </div>
+            </div>
+
+            <div class="user-payment-content">
+
+                <div class="payment-status">
+                    {% if pembayaran_bulan_ini %}
+                        {% if pembayaran_bulan_ini.status == "LUNAS" %}
+                            <span class="status-pill">LUNAS</span>
+                            <h3>Pembayaran telah diselesaikan</h3>
+                            <p>
+                                Pembayaran cicilan bulan ini telah tercatat
+                                dalam sistem.
+                            </p>
+                        {% else %}
+                            <span class="status-pill status-unpaid">BELUM LUNAS</span>
+                            <h3>Pembayaran belum diselesaikan</h3>
+                            <p>
+                                Silakan pantau informasi pembayaran cicilan
+                                melalui sistem.
+                            </p>
+                        {% endif %}
+                    {% else %}
+                        <span class="status-pill status-pending">BELUM ADA DATA</span>
+                        <h3>Belum ada catatan pembayaran</h3>
+                        <p>
+                            Belum ditemukan catatan pembayaran untuk periode
+                            ini.
+                        </p>
+                    {% endif %}
+                </div>
+
+                <div class="payment-amount">
+                    <span>Jumlah cicilan bulanan</span>
+                    <strong>
+                        {% if pegawai.cicilan_bulanan %}
+                            Rp {{ pegawai.cicilan_bulanan|floatformat:0 }}
+                        {% else %}
+                            Belum ditentukan
+                        {% endif %}
+                    </strong>
+
+                    {% if pembayaran_bulan_ini %}
+                        <small>
+                            Jumlah tercatat:
+                            Rp {{ pembayaran_bulan_ini.jumlah_bayar|floatformat:0 }}
+                        </small>
+                    {% endif %}
+                </div>
+
+            </div>
+        </section>
+
+        <section class="stats-grid user-summary-grid">
+
+            <article class="stat-card">
+                <div class="stat-label">Total Catatan Pembayaran</div>
+                <div class="stat-number">{{ total_pembayaran }}</div>
+                <div class="stat-note">
+                    Seluruh catatan pembayaran yang tercatat
+                </div>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-label">Pembayaran Terakhir</div>
+                {% if pembayaran_terakhir %}
+                    <div class="stat-number user-date-number">
+                        {{ pembayaran_terakhir.tanggal_pembayaran|date:"d M Y" }}
+                    </div>
+                    <div class="stat-note">
+                        Periode {{ pembayaran_terakhir.periode|date:"F Y" }}
+                    </div>
+                {% else %}
+                    <div class="stat-number user-date-number">-</div>
+                    <div class="stat-note">
+                        Belum terdapat pembayaran lunas
+                    </div>
+                {% endif %}
+            </article>
+
+        </section>
+
+        <section class="quick-grid">
+            <a href="{% url 'user_history' %}" class="quick-card">
+                <span>&#9670;</span>
+                <strong>History Pembayaran</strong>
+                <p>
+                    Lihat catatan pembayaran cicilan yang telah tercatat
+                    pada sistem.
+                </p>
+            </a>
+
+            <article class="quick-card">
+                <span>&#9827;</span>
+                <strong>Notifikasi</strong>
+                <p>
+                    Pantau informasi dan pemberitahuan terkait
+                    administrasi perumahan.
+                </p>
+            </article>
+
+            <article class="quick-card">
+                <span>&#9825;</span>
+                <strong>Informasi Profil</strong>
+                <p>
+                    Periksa identitas dan informasi kepegawaian
+                    yang terhubung dengan akun Anda.
+                </p>
+            </article>
+        </section>
+
+    </main>
+</div>
+
+<script>
+    const userProfileButton = document.getElementById("userProfileButton");
+    const userProfileDropdown = document.getElementById("userProfileDropdown");
+
+    userProfileButton.addEventListener("click", function () {
+        const isOpen = userProfileDropdown.classList.toggle("show");
+
+        userProfileButton.setAttribute(
+            "aria-expanded",
+            isOpen ? "true" : "false"
+        );
+    });
+
+    document.addEventListener("click", function (event) {
+        if (
+            !userProfileButton.contains(event.target) &&
+            !userProfileDropdown.contains(event.target)
+        ) {
+            userProfileDropdown.classList.remove("show");
+            userProfileButton.setAttribute("aria-expanded", "false");
+        }
+    });
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+            userProfileDropdown.classList.remove("show");
+            userProfileButton.setAttribute("aria-expanded", "false");
+        }
+    });
+</script>
+
+</body>
+</html>
+
+
+
+

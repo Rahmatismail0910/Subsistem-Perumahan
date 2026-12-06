@@ -1,0 +1,1540 @@
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap');
+
+:root {
+    --forest: #173D35;
+    --forest-dark: #102D27;
+    --forest-light: #28594B;
+    --sage: #A6B9A1;
+    --gold: #C6A46A;
+    --ivory: #F5F3EC;
+    --white: #FFFFFF;
+    --charcoal: #252D29;
+    --muted: #788078;
+    --border: #E5E7DF;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--ivory);
+    color: var(--charcoal);
+    min-height: 100vh;
+}
+
+.page-container {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+}
+
+
+/* LEFT PANEL */
+
+.illustration-panel {
+    min-height: 100vh;
+    padding: 42px 8%;
+    background:
+        radial-gradient(
+            circle at 85% 15%,
+            #28594B 0,
+            transparent 35%
+        ),
+        linear-gradient(
+            145deg,
+            var(--forest-dark),
+            var(--forest) 65%,
+            #214A3D
+        );
+
+    color: var(--white);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: relative;
+    z-index: 2;
+}
+
+.brand-logo {
+    width: 49px;
+    height: 49px;
+    background: var(--gold);
+    border-radius: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    color: var(--forest-dark);
+}
+
+.brand-logo svg {
+    width: 100%;
+}
+
+.brand-text h2 {
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.brand-text span {
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: #C7D7C8;
+}
+
+.intro-content {
+    position: relative;
+    z-index: 2;
+    margin-top: 65px;
+}
+
+.intro-label {
+    color: var(--gold);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 3px;
+}
+
+.intro-content h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(35px, 3.6vw, 52px);
+    line-height: 1.25;
+    margin: 23px 0;
+    max-width: 540px;
+}
+
+.intro-content h1 span {
+    color: #C6A46A;
+    display: block;
+}
+
+.intro-content p {
+    max-width: 480px;
+    color: #D1DDD4;
+    font-size: 13px;
+    line-height: 1.9;
+}
+
+.house-illustration {
+    position: relative;
+    width: 100%;
+    max-width: 570px;
+    margin: 15px auto 0;
+    z-index: 1;
+}
+
+.house-svg {
+    width: 100%;
+    display: block;
+    position: relative;
+    z-index: 1;
+}
+
+.illustration-circle {
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: #A6B9A1;
+    opacity: .08;
+    top: 10%;
+    right: 20%;
+}
+
+.illustration-caption {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    color: #D0DCCE;
+    font-size: 9px;
+    letter-spacing: 2px;
+    margin-top: -5px;
+    position: relative;
+    z-index: 2;
+}
+
+.caption-line {
+    height: 1px;
+    width: 30px;
+    background: var(--gold);
+}
+
+.left-footer {
+    position: relative;
+    z-index: 2;
+    color: #B5C7BA;
+    font-size: 11px;
+    padding-top: 25px;
+}
+
+
+/* RIGHT PANEL */
+
+.login-panel {
+    min-height: 100vh;
+    background: var(--ivory);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 50px 12%;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 420px;
+}
+
+.login-heading {
+    margin-bottom: 38px;
+}
+
+.welcome-label {
+    font-size: 10px;
+    font-weight: 800;
+    color: #8A987F;
+    letter-spacing: 3px;
+}
+
+.login-heading h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px;
+    color: var(--forest);
+    margin-top: 13px;
+}
+
+.login-heading p {
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--muted);
+    margin-top: 10px;
+}
+
+
+/* ERROR MESSAGE */
+
+.error-message {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px;
+    margin-bottom: 24px;
+    background: #FFF0EE;
+    border: 1px solid #F0C8C1;
+    border-radius: 9px;
+    color: #9B3830;
+}
+
+.error-message > span {
+    width: 21px;
+    height: 21px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #E7A39B;
+    border-radius: 50%;
+    font-weight: 700;
+}
+
+.error-message strong {
+    font-size: 12px;
+}
+
+.error-message p {
+    font-size: 11px;
+    margin-top: 3px;
+}
+
+
+/* FORM */
+
+.form-group {
+    margin-bottom: 23px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 10px;
+    color: var(--charcoal);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.input-container {
+    width: 100%;
+    height: 54px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    padding: 0 15px;
+    gap: 12px;
+    transition: .25s;
+}
+
+.input-container:focus-within {
+    border-color: var(--forest);
+    box-shadow: 0 0 0 3px #173D3515;
+}
+
+.input-container > svg {
+    width: 19px;
+    height: 19px;
+    flex-shrink: 0;
+    stroke: #8C9B8D;
+    stroke-width: 1.7;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.input-container input {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 12px;
+    color: var(--charcoal);
+}
+
+.input-container input::placeholder {
+    color: #A9AEA7;
+}
+
+.toggle-password {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 5px;
+    display: flex;
+    align-items: center;
+}
+
+.toggle-password svg {
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: #89948B;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+
+/* LOGIN BUTTON */
+
+.login-button {
+    width: 100%;
+    height: 55px;
+    border: none;
+    border-radius: 9px;
+    background: var(--forest);
+    color: var(--white);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    margin-top: 32px;
+    transition: .25s;
+}
+
+.login-button:hover {
+    background: var(--forest-light);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px #173D3525;
+}
+
+.login-button svg {
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: var(--gold);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+
+/* SECURITY AND FOOTER */
+
+.security-notice {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-top: 30px;
+    color: #738376;
+    font-size: 10px;
+}
+
+.security-notice svg {
+    width: 17px;
+    height: 17px;
+    fill: none;
+    stroke: #668C70;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.login-footer {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 9px;
+    margin-top: 50px;
+    color: #939A91;
+    font-size: 10px;
+}
+
+.footer-dot {
+    color: var(--gold);
+}
+
+
+/* MOBILE BRAND */
+
+.mobile-brand {
+    display: none;
+}
+
+
+/* RESPONSIVE */
+
+@media (max-width: 1000px) {
+
+    .illustration-panel {
+        padding: 35px 7%;
+    }
+
+    .login-panel {
+        padding: 40px 8%;
+    }
+
+    .intro-content h1 {
+        font-size: 37px;
+    }
+
+}
+
+@media (max-width: 760px) {
+
+    .page-container {
+        grid-template-columns: 1fr;
+    }
+
+    .illustration-panel {
+        min-height: auto;
+        padding: 28px 7% 15px;
+    }
+
+    .brand {
+        justify-content: center;
+    }
+
+    .brand-text h2 {
+        font-size: 20px;
+    }
+
+    .intro-content {
+        margin-top: 35px;
+        text-align: center;
+    }
+
+    .intro-content h1 {
+        font-size: 34px;
+        margin: 15px auto;
+    }
+
+    .intro-content p {
+        margin: auto;
+        max-width: 450px;
+    }
+
+    .house-illustration {
+        max-width: 390px;
+        margin-top: 5px;
+    }
+
+    .left-footer {
+        display: none;
+    }
+
+    .login-panel {
+        min-height: auto;
+        padding: 50px 8%;
+    }
+
+    .login-card {
+        max-width: 440px;
+    }
+
+    .login-heading h2 {
+        font-size: 32px;
+    }
+
+}
+
+@media (max-width: 420px) {
+
+    .illustration-panel {
+        padding: 24px 6% 12px;
+    }
+
+    .intro-content {
+        margin-top: 30px;
+    }
+
+    .intro-content h1 {
+        font-size: 29px;
+    }
+
+    .intro-content p {
+        font-size: 12px;
+    }
+
+    .house-illustration {
+        max-width: 320px;
+    }
+
+    .login-panel {
+        padding: 40px 7%;
+    }
+
+    .login-heading h2 {
+        font-size: 29px;
+    }
+
+    .login-footer {
+        font-size: 9px;
+        gap: 6px;
+    }
+
+}
+
+
+/* =====================================
+   FULL SCREEN LAYOUT FIX
+===================================== */
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    margin: 0;
+    overflow: hidden;
+}
+
+.page-container {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+    grid-template-columns: 1fr 1fr;
+}
+
+/* LEFT PANEL */
+
+.illustration-panel {
+    height: 100%;
+    min-height: 0;
+    padding: clamp(18px, 3vh, 32px) 7%;
+    overflow: hidden;
+}
+
+.brand {
+    flex-shrink: 0;
+}
+
+.intro-content {
+    margin-top: clamp(12px, 2vh, 24px);
+    flex-shrink: 0;
+}
+
+.intro-content h1 {
+    font-size: clamp(29px, 3.1vw, 45px);
+    margin: 12px 0;
+}
+
+.intro-content p {
+    font-size: 12px;
+    line-height: 1.65;
+}
+
+.house-illustration {
+    width: 100%;
+    max-width: 510px;
+    flex: 1;
+    min-height: 0;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.house-svg {
+    width: 100%;
+    height: 100%;
+    max-height: 310px;
+    object-fit: contain;
+    flex: 1;
+    min-height: 0;
+}
+
+.illustration-caption {
+    margin-top: 5px;
+    margin-bottom: 5px;
+    flex-shrink: 0;
+    font-size: 8px;
+}
+
+.left-footer {
+    flex-shrink: 0;
+    padding-top: 10px;
+    font-size: 10px;
+}
+
+/* RIGHT PANEL */
+
+.login-panel {
+    height: 100%;
+    min-height: 0;
+    padding: 25px 9%;
+    overflow-y: auto;
+}
+
+.login-card {
+    max-width: 420px;
+}
+
+.login-heading {
+    margin-bottom: 25px;
+}
+
+.login-heading h2 {
+    font-size: clamp(29px, 3vw, 36px);
+}
+
+.login-footer {
+    margin-top: 30px;
+}
+
+/* TABLET AND MOBILE */
+
+@media (max-width: 760px) {
+
+    html,
+    body {
+        overflow: hidden;
+    }
+
+    .page-container {
+        height: 100vh;
+        height: 100dvh;
+        grid-template-columns: 1fr;
+        grid-template-rows: 36% 64%;
+    }
+
+    .illustration-panel {
+        height: 100%;
+        padding: 12px 6% 8px;
+        justify-content: space-between;
+    }
+
+    .brand {
+        justify-content: center;
+    }
+
+    .brand-logo {
+        width: 35px;
+        height: 35px;
+    }
+
+    .brand-text h2 {
+        font-size: 17px;
+    }
+
+    .intro-content {
+        margin: 5px 0;
+    }
+
+    .intro-content h1 {
+        font-size: clamp(20px, 4vw, 28px);
+        margin: 5px 0;
+    }
+
+    .intro-content p {
+        display: none;
+    }
+
+    .intro-label {
+        font-size: 8px;
+    }
+
+    .house-illustration {
+        max-width: 210px;
+        flex: 1;
+        min-height: 0;
+        margin: 0 auto;
+    }
+
+    .house-svg {
+        max-height: 100%;
+    }
+
+    .illustration-caption {
+        font-size: 7px;
+        margin: 0;
+    }
+
+    .left-footer {
+        display: none;
+    }
+
+    .login-panel {
+        height: 100%;
+        padding: 15px 7%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    .login-heading {
+        margin-bottom: 16px;
+    }
+
+    .login-heading h2 {
+        font-size: 27px;
+        margin-top: 7px;
+    }
+
+    .login-heading p {
+        font-size: 11px;
+        margin-top: 5px;
+    }
+
+    .form-group {
+        margin-bottom: 13px;
+    }
+
+    .input-container {
+        height: 45px;
+    }
+
+    .login-button {
+        height: 47px;
+        margin-top: 18px;
+    }
+
+    .security-notice {
+        margin-top: 16px;
+    }
+
+    .login-footer {
+        margin-top: 15px;
+    }
+}
+
+
+/* ==========================================
+   FINAL LOGIN LAYOUT REFINEMENT
+========================================== */
+
+/* Mencegah halaman utama bergulir */
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden !important;
+}
+
+.page-container {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+}
+
+/* ==========================================
+   LEFT ILLUSTRATION PANEL
+========================================== */
+
+.illustration-panel {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    padding: 25px 7%;
+}
+
+.house-illustration {
+    min-height: 0;
+    flex: 1;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.house-svg {
+    max-height: 280px;
+    min-height: 0;
+    width: 100%;
+    object-fit: contain;
+}
+
+.illustration-caption {
+    margin-top: 8px;
+    margin-bottom: 5px;
+    flex-shrink: 0;
+}
+
+.left-footer {
+    flex-shrink: 0;
+    padding-top: 8px;
+}
+
+/* ==========================================
+   RIGHT LOGIN PANEL
+========================================== */
+
+.login-panel {
+    height: 100%;
+    min-height: 0;
+    padding: 20px 9%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    /* Hilangkan scrollbar internal */
+    overflow: hidden !important;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 400px;
+    margin: auto;
+}
+
+/* Heading */
+
+.login-heading {
+    margin-bottom: 25px;
+}
+
+.login-heading h2 {
+    margin-top: 0;
+    margin-bottom: 8px;
+    font-size: 34px;
+}
+
+.login-heading p {
+    font-size: 12px;
+    line-height: 1.7;
+    margin-top: 0;
+}
+
+/* Form */
+
+.form-group {
+    margin-bottom: 18px;
+}
+
+.form-group label {
+    margin-bottom: 8px;
+}
+
+.input-container {
+    height: 49px;
+}
+
+/* ==========================================
+   FORGOT PASSWORD - RIGHT ALIGNMENT
+========================================== */
+
+.account-options {
+    width: 100%;
+    display: flex !important;
+    justify-content: flex-end !important;
+    text-align: right;
+    margin-top: -7px;
+    margin-bottom: 0;
+}
+
+.account-options a {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--forest-light);
+    text-decoration: none;
+}
+
+/* ==========================================
+   LOGIN BUTTON
+========================================== */
+
+.login-button {
+    height: 51px;
+    margin-top: 23px;
+    margin-bottom: 0;
+}
+
+/* ==========================================
+   REGISTER PROMPT
+========================================== */
+
+.register-prompt {
+    width: 100%;
+    text-align: center;
+    margin-top: 30px !important;
+    padding-top: 0;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.register-prompt a {
+    color: var(--forest);
+    font-weight: 800;
+    margin-left: 4px;
+    text-decoration: none;
+}
+
+.register-prompt a:hover {
+    color: var(--gold);
+    text-decoration: underline;
+}
+
+/* Security notice */
+
+.security-notice {
+    margin-top: 25px;
+}
+
+/* Footer */
+
+.login-footer {
+    margin-top: 25px;
+}
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 760px) {
+
+    .page-container {
+        grid-template-columns: 1fr;
+        grid-template-rows: 34% 66%;
+        height: 100vh;
+        height: 100dvh;
+    }
+
+    .illustration-panel {
+        height: 100%;
+        padding: 10px 6%;
+    }
+
+    .house-illustration {
+        max-width: 190px;
+    }
+
+    .house-svg {
+        max-height: 125px;
+    }
+
+    .login-panel {
+        height: 100%;
+        padding: 12px 7%;
+        overflow: hidden !important;
+    }
+
+    .login-card {
+        max-width: 420px;
+    }
+
+    .login-heading {
+        margin-bottom: 15px;
+    }
+
+    .login-heading h2 {
+        font-size: 27px;
+    }
+
+    .form-group {
+        margin-bottom: 12px;
+    }
+
+    .input-container {
+        height: 43px;
+    }
+
+    .login-button {
+        height: 45px;
+        margin-top: 17px;
+    }
+
+    .register-prompt {
+        margin-top: 20px !important;
+    }
+
+    .security-notice {
+        margin-top: 15px;
+    }
+
+    .login-footer {
+        margin-top: 15px;
+    }
+}
+
+
+/* ==========================================
+   PASSWORD RECOVERY LEFT PANEL
+========================================== */
+
+.recovery-panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: stretch;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+}
+
+/* Konten berada di tengah, sedikit ke atas */
+
+.recovery-content {
+    position: absolute;
+    top: 45%;
+    left: 8%;
+    right: 8%;
+    transform: translateY(-50%);
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+
+    width: 84%;
+    max-width: 530px;
+    margin: 0 auto;
+}
+
+/* Label ACCOUNT SECURITY */
+
+.recovery-content .intro-label {
+    color: var(--gold);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    margin-bottom: 12px;
+}
+
+/* Ilustrasi gembok dan keamanan */
+
+.recovery-graphic {
+    width: 100%;
+    max-width: 350px;
+    height: 205px;
+    margin: 0 auto 8px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.recovery-graphic svg {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* Judul */
+
+.recovery-content h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(29px, 3vw, 40px);
+    line-height: 1.3;
+    color: #FFFFFF;
+    margin: 8px 0 14px;
+    max-width: 500px;
+}
+
+.recovery-content h1 span {
+    display: block;
+    color: var(--gold);
+}
+
+/* Deskripsi */
+
+.recovery-content p {
+    max-width: 430px;
+    color: #D1DDD4;
+    font-size: 12px;
+    line-height: 1.9;
+    margin: 0 auto;
+}
+
+/* Footer */
+
+.recovery-panel .left-footer {
+    margin-top: auto;
+    flex-shrink: 0;
+}
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 1000px) {
+
+    .recovery-graphic {
+        max-width: 300px;
+        height: 175px;
+    }
+
+    .recovery-content h1 {
+        font-size: 31px;
+    }
+}
+
+@media (max-width: 760px) {
+
+    .recovery-panel {
+        padding: 10px 6%;
+    }
+
+    .recovery-content {
+        top: 55%;
+        left: 5%;
+        right: 5%;
+        width: 90%;
+    }
+
+    .recovery-content .intro-label {
+        font-size: 8px;
+        margin-bottom: 5px;
+    }
+
+    .recovery-graphic {
+        max-width: 160px;
+        height: 100px;
+        margin-bottom: 2px;
+    }
+
+    .recovery-content h1 {
+        font-size: 22px;
+        margin: 4px 0 5px;
+    }
+
+    .recovery-content p {
+        font-size: 10px;
+        line-height: 1.5;
+        max-width: 320px;
+    }
+
+}
+
+
+/* ==========================================
+   REGISTRATION PAGE - PT ABC
+========================================== */
+
+.registration-panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: stretch;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+}
+
+/* Konten ilustrasi di tengah sedikit ke atas */
+
+.registration-content {
+    position: absolute;
+    top: 45%;
+    left: 8%;
+    width: 84%;
+    max-width: 530px;
+    transform: translateY(-50%);
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin: 0 auto;
+}
+
+.registration-content .intro-label {
+    color: var(--gold);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    margin-bottom: 8px;
+}
+
+/* Ilustrasi akun */
+
+.registration-graphic {
+    width: 100%;
+    max-width: 350px;
+    height: 195px;
+    margin: 0 auto 8px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.registration-graphic svg {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* Judul kiri */
+
+.registration-content h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 3vw, 39px);
+    line-height: 1.3;
+    color: #FFFFFF;
+    margin: 8px 0 12px;
+}
+
+.registration-content h1 span {
+    display: block;
+    color: var(--gold);
+}
+
+/* Deskripsi kiri */
+
+.registration-content p {
+    max-width: 430px;
+    color: #D1DDD4;
+    font-size: 12px;
+    line-height: 1.8;
+    margin: 0 auto;
+}
+
+/* ==========================================
+   REGISTRATION FORM PANEL
+========================================== */
+
+.registration-form-panel {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden !important;
+}
+
+.registration-card {
+    width: 100%;
+    max-width: 420px;
+    margin: auto;
+}
+
+/* Heading */
+
+.registration-card .login-heading {
+    margin-bottom: 19px;
+}
+
+.registration-card .login-heading h2 {
+    font-size: 32px;
+    color: var(--forest);
+    margin: 0 0 7px;
+}
+
+.registration-card .login-heading p {
+    font-size: 11px;
+    line-height: 1.6;
+    margin: 0;
+    color: var(--muted);
+}
+
+/* Form */
+
+.registration-form {
+    width: 100%;
+}
+
+.registration-form .form-group {
+    margin-bottom: 12px;
+}
+
+.registration-form .form-group label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: var(--forest);
+}
+
+.registration-form .input-container {
+    height: 43px;
+    width: 100%;
+}
+
+.registration-form .input-container input {
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    border: none;
+    outline: none;
+    background: transparent;
+    padding: 0 13px;
+    font-family: inherit;
+    font-size: 12px;
+    color: var(--forest);
+}
+
+.registration-form .input-container input::placeholder {
+    color: #A9AEA7;
+    font-size: 11px;
+}
+
+/* Tombol daftar */
+
+.registration-form .login-button {
+    width: 100%;
+    height: 47px;
+    margin-top: 12px;
+    cursor: pointer;
+}
+
+/* Error validation */
+
+.registration-errors {
+    background: #FCE8E6;
+    border: 1px solid #E9B5AF;
+    border-radius: 8px;
+    padding: 9px 12px;
+    margin-bottom: 12px;
+    color: #A33A32;
+    font-size: 11px;
+}
+
+.registration-errors p {
+    margin: 3px 0;
+}
+
+.field-error {
+    display: block;
+    color: #B33D35;
+    font-size: 10px;
+    margin-top: 4px;
+}
+
+/* Link masuk */
+
+.registration-card .register-prompt {
+    margin-top: 19px !important;
+    font-size: 11px;
+    text-align: center;
+}
+
+.registration-card .register-prompt a {
+    color: var(--forest);
+    font-weight: 800;
+}
+
+/* Security information */
+
+.registration-security {
+    text-align: center;
+    font-size: 9px;
+    color: var(--muted);
+    margin-top: 16px;
+}
+
+.registration-security span {
+    color: var(--gold);
+    font-size: 13px;
+    margin-right: 4px;
+}
+
+/* ==========================================
+   RESPONSIVE REGISTRATION
+========================================== */
+
+@media (max-width: 1000px) {
+
+    .registration-graphic {
+        max-width: 300px;
+        height: 165px;
+    }
+
+    .registration-content h1 {
+        font-size: 30px;
+    }
+
+    .registration-card {
+        max-width: 390px;
+    }
+}
+
+@media (max-width: 760px) {
+
+    .page-container {
+        grid-template-columns: 1fr;
+        grid-template-rows: 27% 73%;
+        height: 100vh;
+        height: 100dvh;
+    }
+
+    .registration-panel {
+        height: 100%;
+        padding: 9px 6%;
+    }
+
+    .registration-content {
+        top: 56%;
+        left: 5%;
+        width: 90%;
+    }
+
+    .registration-content .intro-label {
+        font-size: 7px;
+        margin-bottom: 2px;
+    }
+
+    .registration-graphic {
+        width: 125px;
+        height: 70px;
+        margin-bottom: 0;
+    }
+
+    .registration-content h1 {
+        font-size: 19px;
+        margin: 2px 0 3px;
+    }
+
+    .registration-content p {
+        font-size: 9px;
+        line-height: 1.4;
+        max-width: 310px;
+    }
+
+    .registration-form-panel {
+        padding: 8px 7%;
+        height: 100%;
+        overflow: hidden !important;
+    }
+
+    .registration-card {
+        max-width: 420px;
+    }
+
+    .registration-card .login-heading {
+        margin-bottom: 10px;
+    }
+
+    .registration-card .login-heading h2 {
+        font-size: 25px;
+    }
+
+    .registration-card .login-heading p {
+        font-size: 10px;
+    }
+
+    .registration-form .form-group {
+        margin-bottom: 8px;
+    }
+
+    .registration-form .form-group label {
+        font-size: 10px;
+        margin-bottom: 4px;
+    }
+
+    .registration-form .input-container {
+        height: 36px;
+    }
+
+    .registration-form .login-button {
+        height: 40px;
+        margin-top: 8px;
+    }
+
+    .registration-card .register-prompt {
+        margin-top: 11px !important;
+    }
+
+    .registration-security {
+        margin-top: 8px;
+        font-size: 8px;
+    }
+}
+
+/* Layar dengan tinggi terbatas */
+
+@media (max-height: 700px) and (min-width: 761px) {
+
+    .registration-content {
+        top: 44%;
+    }
+
+    .registration-graphic {
+        height: 145px;
+    }
+
+    .registration-content h1 {
+        font-size: 27px;
+        margin: 4px 0 7px;
+    }
+
+    .registration-card .login-heading {
+        margin-bottom: 10px;
+    }
+
+    .registration-form .form-group {
+        margin-bottom: 7px;
+    }
+
+    .registration-form .input-container {
+        height: 37px;
+    }
+
+    .registration-form .login-button {
+        height: 40px;
+        margin-top: 7px;
+    }
+
+    .registration-card .register-prompt {
+        margin-top: 12px !important;
+    }
+
+    .registration-security {
+        margin-top: 8px;
+    }
+}

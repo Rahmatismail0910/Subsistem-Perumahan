@@ -1,0 +1,476 @@
+﻿
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Karyawan | Subsistem Perumahan PT ABC</title>
+    <link rel="stylesheet" href="{% static 'css/admin.css' %}">
+    <style>
+        .employee-search {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin: 20px 2mm 20px auto;
+            max-width: 520px;
+        }
+
+        .employee-search input {
+            flex: 1;
+            min-width: 0;
+            padding: 12px 15px;
+            border: 1px solid #dce2ea;
+            border-radius: 9px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .employee-search input:focus {
+            border-color: #4776c7;
+            box-shadow: 0 0 0 3px rgba(71, 118, 199, 0.12);
+        }
+
+        .employee-search button,
+        .reset-search {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 9px;
+            background: #244f91;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .reset-search {
+            background: #edf1f6;
+            color: #344054;
+        }
+
+        .search-result {
+            margin-left: 2mm;
+            color: #667085;
+            font-size: 13px;
+            margin-bottom: 14px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px !important;
+            color: #7b8493;
+        }
+
+        .salary {
+            white-space: nowrap;
+        }
+
+        .employee-table td,
+        .employee-table th {
+            white-space: nowrap;
+        }
+
+        .grade-pill {
+            display: inline-block;
+            padding: 5px 11px;
+            border-radius: 20px;
+            background: #eaf1ff;
+            color: #244f91;
+            font-size: 12px;
+            font-weight: 700;
+        }
+    
+        /* Perbaikan posisi sidebar dan profil ADMIN */
+        .sidebar {
+            height: 100vh;
+            height: 100dvh;
+            box-sizing: border-box;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        .sidebar-bottom {
+            flex-shrink: 0;
+            margin-top: auto;
+        }
+
+        .admin-profile-trigger {
+            width: 100%;
+            min-height: 58px;
+            flex-shrink: 0;
+        }
+
+        /* FIX FINAL SIDEBAR DATA KARYAWAN */
+        body .admin-layout aside.sidebar {
+            position: fixed !important;
+            top: 0 !important;
+            bottom: 0 !important;
+            left: 0 !important;
+            height: 100vh !important;
+            height: 100dvh !important;
+            box-sizing: border-box !important;
+            display: flex !important;
+            flex-direction: column !important;
+            overflow-y: auto !important;
+            overflow-x: hidden !important;
+            padding-bottom: 18px !important;
+        }
+
+        body .admin-layout aside.sidebar .sidebar-bottom {
+            position: relative !important;
+            flex-shrink: 0 !important;
+            margin-top: auto !important;
+            width: 100% !important;
+            box-sizing: border-box !important;
+        }
+
+        body .admin-layout aside.sidebar .admin-profile-trigger {
+            display: flex !important;
+            width: 100% !important;
+            min-height: 58px !important;
+            flex-shrink: 0 !important;
+            box-sizing: border-box !important;
+        }
+</style>
+</head>
+<body>
+<div class="admin-layout">
+
+    <aside class="sidebar">
+
+    <div class="brand">
+        <div class="brand-mark">P</div>
+        <div class="brand-name">
+            PT ABC
+            <small>SUBSISTEM PERUMAHAN</small>
+        </div>
+    </div>
+
+    <div class="nav-label">Menu utama</div>
+
+    <nav class="nav-menu">
+        <a href="{% url 'admin_dashboard' %}" class="nav-link">
+            Dashboard
+        </a>
+
+        <a href="{% url 'data_karyawan' %}" class="nav-link active">
+            Data Karyawan
+        </a>
+
+        <a href="#fitur-berikutnya" class="nav-link">
+            Pembiayaan Rumah
+        </a>
+
+        <a href="#fitur-berikutnya" class="nav-link">
+            Data Cicilan
+        </a>
+
+        <a href="#fitur-berikutnya" class="nav-link">
+            Pembayaran
+        </a>
+
+        <a href="#fitur-berikutnya" class="nav-link">
+            Rekap Laporan
+        </a>
+
+        <a href="#fitur-berikutnya" class="nav-link">
+            Notifikasi
+        </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+
+        <div class="admin-profile-dropdown" id="adminProfileDropdown">
+            <div class="dropdown-heading">Profil ADMIN</div>
+
+            <div class="dropdown-profile">
+                <div class="dropdown-avatar">
+                    {{ request.user.employee.nama_lengkap|first|upper }}
+                </div>
+
+                <div class="dropdown-user-info">
+                    <strong>{{ request.user.employee.nama_lengkap }}</strong>
+                    <span>ADMIN Operasional</span>
+                </div>
+            </div>
+
+            <div class="dropdown-details">
+                <div class="detail-row">
+                    <span>ID Karyawan</span>
+                    <strong>{{ request.user.employee.id_karyawan }}</strong>
+                </div>
+
+                <div class="detail-row">
+                    <span>Username</span>
+                    <strong>{{ request.user.username }}</strong>
+                </div>
+
+                <div class="detail-row">
+                    <span>Email</span>
+                    <strong>{{ request.user.email }}</strong>
+                </div>
+
+                <div class="detail-row">
+                    <span>Jenis Akun</span>
+                    <strong>{{ request.user.jenis_akun }}</strong>
+                </div>
+            </div>
+
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="dropdown-logout">
+                    Keluar dari Akun
+                </button>
+            </form>
+        </div>
+
+        <button
+            type="button"
+            class="admin-profile admin-profile-trigger"
+            id="adminProfileButton"
+            aria-expanded="false"
+            aria-controls="adminProfileDropdown"
+        >
+            <div class="avatar">
+                {{ request.user.employee.nama_lengkap|first|upper }}
+            </div>
+
+            <div class="profile-info">
+                <strong>ADMIN Operasional</strong>
+                <span>{{ request.user.employee.nama_lengkap }}</span>
+            </div>
+
+            
+        </button>
+
+    </div>
+
+</aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <div class="breadcrumb">
+                    Beranda /
+                    <a href="{% url 'admin_dashboard' %}">Dashboard</a>
+                    / <strong>Data Karyawan</strong>
+                </div>
+                <div class="topbar-title">Data Karyawan</div>
+            </div>
+
+            <div class="topbar-right">
+                <div class="date-chip">Tahun {{ tahun_sekarang }}</div>
+            </div>
+        </header>
+
+        <section class="welcome">
+            <h1>Data Karyawan</h1>
+            <p>
+                Informasi karyawan USER aktif yang memenuhi persyaratan
+                fasilitas perumahan dengan masa kerja minimal 5 tahun.
+            </p>
+        </section>
+
+        <section class="stats-grid">
+            <article class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-label">Jumlah Karyawan Memenuhi Syarat</div>
+                    
+                </div>
+                <div class="stat-number">{{ total_pegawai }}</div>
+                <div class="stat-note">Karyawan USER aktif</div>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-label">Masa Kerja Minimum</div>
+                    
+                </div>
+                <div class="stat-number">5 Tahun</div>
+                <div class="stat-note">Persyaratan fasilitas perumahan</div>
+            </article>
+        </section>
+
+        <section class="panel">
+            <div class="panel-header">
+                <div>
+                    <h2 class="panel-title">Daftar Karyawan Memenuhi Syarat</h2>
+                    <p class="panel-description">
+                        Informasi gaji, golongan, pembiayaan, potongan,
+                        subsidi, dan rekening bank karyawan.
+                    </p>
+                </div>
+
+                <span class="count-label">
+                    {{ jumlah_pegawai }} Karyawan
+                </span>
+            </div>
+
+            <form method="get" class="employee-search">
+                <input
+                    type="search"
+                    name="q"
+                    value="{{ kata_kunci }}"
+                    placeholder="Cari berdasarkan nama karyawan..."
+                    aria-label="Cari nama karyawan"
+                >
+                <button type="submit">Cari</button>
+
+                {% if kata_kunci %}
+                    <a href="{% url 'data_karyawan' %}" class="reset-search">
+                        Reset
+                    </a>
+                {% endif %}
+            </form>
+
+            <div class="search-result">
+                {% if kata_kunci %}
+                    Menampilkan {{ jumlah_pegawai }} hasil untuk
+                    "{{ kata_kunci }}".
+                {% else %}
+                    Total {{ total_pegawai }} karyawan terdaftar.
+                {% endif %}
+            </div>
+
+            <div class="table-wrap">
+                <table class="employee-table">
+                    <thead>
+                        <tr>
+                            <th>No.</th>
+                            <th>ID Karyawan</th>
+                            <th>Nama Lengkap</th>
+                            <th>Golongan</th>
+                            <th>Gaji</th>
+                            <th>Cicilan Bulanan</th>
+                            <th>Potongan Karyawan (40%)</th>
+                            <th>Subsidi Perusahaan (60%)</th>
+                            <th>Nama Bank</th>
+                            <th>Nomor Rekening</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for pegawai in daftar_pegawai %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+
+                            <td class="employee-id">
+                                {{ pegawai.id_karyawan }}
+                            </td>
+
+                            <td>{{ pegawai.nama_lengkap }}</td>
+
+                            <td>
+                                <span class="grade-pill">
+                                    Golongan {{ pegawai.golongan }}
+                                </span>
+                            </td>
+
+                            <td class="salary">
+                                Rp {{ pegawai.gaji|floatformat:0 }}
+                            </td>
+
+                            <td class="salary">
+                                {% if pegawai.cicilan_bulanan %}
+                                    Rp {{ pegawai.cicilan_bulanan|floatformat:0 }}
+                                {% else %}
+                                    Belum ditentukan
+                                {% endif %}
+                            </td>
+
+                            <td class="salary">
+                                Rp {{ pegawai.potongan_karyawan|floatformat:0 }}
+                            </td>
+
+                            <td class="salary">
+                                Rp {{ pegawai.subsidi_perusahaan|floatformat:0 }}
+                            </td>
+
+                            <td>
+                                {% if pegawai.nama_bank %}
+                                    {{ pegawai.nama_bank }}
+                                {% else %}
+                                    Belum ditambahkan
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if pegawai.nomor_rekening %}
+                                    {{ pegawai.nomor_rekening }}
+                                {% else %}
+                                    Belum ditambahkan
+                                {% endif %}
+                            </td>
+                        </tr>
+
+                        {% empty %}
+                        <tr>
+                            <td colspan="10" class="empty-state">
+                                {% if kata_kunci %}
+                                    Karyawan dengan nama "{{ kata_kunci }}"
+                                    tidak ditemukan.
+                                {% else %}
+                                    Belum ada karyawan USER aktif yang
+                                    memenuhi persyaratan masa kerja minimal
+                                    5 tahun.
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script>
+    const adminProfileButton = document.getElementById("adminProfileButton");
+    const adminProfileDropdown = document.getElementById("adminProfileDropdown");
+
+    adminProfileButton.addEventListener("click", function () {
+        const isOpen = adminProfileDropdown.classList.toggle("show");
+
+        adminProfileButton.setAttribute(
+            "aria-expanded",
+            isOpen ? "true" : "false"
+        );
+    });
+
+    document.addEventListener("click", function (event) {
+        if (
+            !adminProfileButton.contains(event.target) &&
+            !adminProfileDropdown.contains(event.target)
+        ) {
+            adminProfileDropdown.classList.remove("show");
+            adminProfileButton.setAttribute("aria-expanded", "false");
+        }
+    });
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+            adminProfileDropdown.classList.remove("show");
+            adminProfileButton.setAttribute("aria-expanded", "false");
+        }
+    });
+</script>
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

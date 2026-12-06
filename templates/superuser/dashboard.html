@@ -1,0 +1,360 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Superuser | Subsistem Perumahan PT ABC</title>
+    <link rel="stylesheet" href="{% static 'css/superuser.css' %}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<div class="dashboard-container">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">🏢</div>
+            <div>
+                <h2>PT ABC</h2>
+                <span>Subsistem Perumahan</span>
+            </div>
+        </div>
+
+        <div class="sidebar-label">MENU UTAMA</div>
+
+        <nav class="sidebar-menu">
+            <a href="{% url 'superuser_dashboard' %}" class="menu-item active">
+                <span>▦</span> Dashboard
+            </a>
+
+            <a href="/admin/accounts/pegawai/" class="menu-item">
+                <span>♙</span> Data Pegawai
+            </a>
+
+            <a href="/admin/accounts/customuser/" class="menu-item">
+                <span>♧</span> Data Akun
+            </a>
+        </nav>
+
+        <div class="sidebar-label">PENGELOLAAN</div>
+
+        <nav class="sidebar-menu">
+            <a href="/admin/" class="menu-item">
+                <span>⚙</span> Django Administration
+            </a>
+        </nav>
+  
+        <div class="sidebar-bottom">
+
+            <div class="sidebar-profile-dropdown" id="sidebarProfileDropdown">
+                <div class="dropdown-heading">Profil Superuser</div>
+
+                <div class="dropdown-profile">
+                    <div class="dropdown-avatar">S</div>
+                    <div class="dropdown-user-info">
+                        <strong>{{ request.user.username }}</strong>
+                        <span>Administrator Sistem</span>
+                    </div>
+                </div>
+
+                <div class="dropdown-details">
+                    <div class="detail-row">
+                        <span>Username</span>
+                        <strong>{{ request.user.username }}</strong>
+                    </div>
+
+                    <div class="detail-row">
+                        <span>Email</span>
+                        <strong>{{ request.user.email }}</strong>
+                    </div>
+
+                    <div class="detail-row">
+                        <span>Jenis Akun</span>
+                        <strong>Superuser</strong>
+                    </div>
+                </div>
+
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="dropdown-logout">
+                        Keluar dari Akun
+                    </button>
+                </form>
+            </div>
+
+            <button type="button"
+                    class="sidebar-user"
+                    id="sidebarProfileButton"
+                    aria-expanded="false"
+                    aria-controls="sidebarProfileDropdown">
+                <div class="avatar">S</div>
+                <div class="user-info">
+                    <strong>Superuser</strong>
+                    <span>Administrator Sistem</span>
+                </div>
+                <span class="profile-arrow">⌃</span>
+            </button>
+
+        </div>
+
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Dashboard Superuser</h1>
+                <p>Ringkasan pengelolaan data Subsistem Perumahan PT ABC</p>
+            </div>
+
+           <div class="topbar-right">
+                <span class="year-label">{{ tahun_sekarang }}</span>
+            </div>
+        </header>
+
+        <section class="welcome-section">
+            <div>
+                <h2>Selamat Datang, Superuser!</h2>
+                <p>
+                    Pantau data pegawai, akun pengguna, dan status keaktifan
+                    seluruh pegawai perusahaan.
+                </p>
+            </div>
+            <div class="welcome-icon">📊</div>
+        </section>
+
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-icon green">♙</div>
+                <div class="stat-info">
+                    <span>Total Pegawai</span>
+                    <h2>{{ total_pegawai }}</h2>
+                    <small>Seluruh data pegawai</small>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon gold">👤</div>
+                <div class="stat-info">
+                    <span>Total USER</span>
+                    <h2>{{ total_user }}</h2>
+                    <small>Pegawai dengan akun USER</small>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon blue">🛡</div>
+                <div class="stat-info">
+                    <span>Total ADMIN</span>
+                    <h2>{{ total_admin }}</h2>
+                    <small>Pegawai dengan akun ADMIN</small>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon green">✓</div>
+                <div class="stat-info">
+                    <span>Pegawai Aktif</span>
+                    <h2>{{ pegawai_aktif }}</h2>
+                    <small>Status aktif perusahaan</small>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon red">⏸</div>
+                <div class="stat-info">
+                    <span>Pegawai Tidak Aktif</span>
+                    <h2>{{ pegawai_nonaktif }}</h2>
+                    <small>Status nonaktif perusahaan</small>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon purple">▣</div>
+                <div class="stat-info">
+                    <span>Total Akun Terdaftar</span>
+                    <h2>{{ total_akun }}</h2>
+                    <small>Akun yang tersimpan di sistem</small>
+                </div>
+            </div>
+
+        </section>
+
+        <section class="chart-grid">
+
+            <div class="content-card">
+                <div class="card-heading">
+                    <div>
+                        <h3>Distribusi Jenis Akun</h3>
+                        <p>Perbandingan USER dan ADMIN</p>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="roleChart"></canvas>
+                </div>
+            </div>
+
+            <div class="content-card">
+                <div class="card-heading">
+                    <div>
+                        <h3>Status Keaktifan Pegawai</h3>
+                        <p>Perbandingan pegawai aktif dan tidak aktif</p>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="statusChart"></canvas>
+                </div>
+            </div>
+
+        </section>
+
+        <section class="content-card quick-access">
+            <div class="card-heading">
+                <div>
+                    <h3>Akses Pengelolaan</h3>
+                    <p>Pintasan untuk mengelola data utama sistem</p>
+                </div>
+            </div>
+
+            <div class="access-grid">
+                <a href="/admin/accounts/pegawai/" class="access-item">
+                    <span class="access-icon">♙</span>
+                    <div>
+                        <strong>Data Pegawai</strong>
+                        <small>Tambah dan kelola data pegawai</small>
+                    </div>
+                    <span class="access-arrow">→</span>
+                </a>
+
+                <a href="/admin/accounts/customuser/" class="access-item">
+                    <span class="access-icon">♧</span>
+                    <div>
+                        <strong>Data Akun</strong>
+                        <small>Lihat akun yang sudah terdaftar</small>
+                    </div>
+                    <span class="access-arrow">→</span>
+                </a>
+
+                <a href="/admin/" class="access-item">
+                    <span class="access-icon">⚙</span>
+                    <div>
+                        <strong>Administrasi Sistem</strong>
+                        <small>Buka pengelolaan Django</small>
+                    </div>
+                    <span class="access-arrow">→</span>
+                </a>
+            </div>
+        </section>
+
+        <footer class="footer">
+            <p>© {{ tahun_sekarang }} PT ABC — Subsistem Perumahan</p>
+            <span>Dashboard Superuser</span>
+        </footer>
+
+    </main>
+</div>
+
+{{ chart_role_labels|json_script:"role-labels" }}
+{{ chart_role_values|json_script:"role-values" }}
+{{ chart_status_labels|json_script:"status-labels" }}
+{{ chart_status_values|json_script:"status-values" }}
+
+<script>
+    const roleLabels = JSON.parse(
+        document.getElementById("role-labels").textContent
+    );
+
+    const roleValues = JSON.parse(
+        document.getElementById("role-values").textContent
+    );
+
+    const statusLabels = JSON.parse(
+        document.getElementById("status-labels").textContent
+    );
+
+    const statusValues = JSON.parse(
+        document.getElementById("status-values").textContent
+    );
+
+    new Chart(document.getElementById("roleChart"), {
+        type: "doughnut",
+        data: {
+            labels: roleLabels,
+            datasets: [{
+                data: roleValues,
+                backgroundColor: ["#668b70", "#d6b66b"],
+                borderWidth: 2,
+                borderColor: "#ffffff"
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: "bottom"
+                }
+            }
+        }
+    });
+
+    new Chart(document.getElementById("statusChart"), {
+        type: "bar",
+        data: {
+            labels: statusLabels,
+            datasets: [{
+                label: "Jumlah Pegawai",
+                data: statusValues,
+                backgroundColor: ["#668b70", "#d58a83"],
+                borderRadius: 8,
+                maxBarThickness: 65
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0
+                    }
+                }
+            }
+        }
+    });
+
+    
+    const profileButton = document.getElementById("sidebarProfileButton");
+    const profileDropdown = document.getElementById("sidebarProfileDropdown");
+
+    profileButton.addEventListener("click", function (event) {
+        event.stopPropagation();
+
+        const isOpen = profileDropdown.classList.toggle("show");
+
+        profileButton.setAttribute("aria-expanded", isOpen);
+    });
+
+    document.addEventListener("click", function (event) {
+        if (
+            !profileButton.contains(event.target) &&
+            !profileDropdown.contains(event.target)
+        ) {
+            profileDropdown.classList.remove("show");
+            profileButton.setAttribute("aria-expanded", "false");
+        }
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,205 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifikasi | Subsistem Perumahan PT ABC</title>
+    <link rel="stylesheet" href="{% static 'css/user.css' %}">
+</head>
+<body>
+
+<div class="admin-layout">
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-mark">P</div>
+            <div class="brand-name">
+                PT ABC
+                <small>SUBSISTEM PERUMAHAN</small>
+            </div>
+        </div>
+
+        <div class="nav-label">Menu utama</div>
+
+        <nav class="nav-menu">
+            <a href="{% url 'user_dashboard' %}" class="nav-link">
+                <span class="nav-icon">&#8962;</span>
+                Dashboard
+            </a>
+
+            <a href="{% url 'user_history' %}" class="nav-link">
+                <span class="nav-icon">&#9670;</span>
+                History & Rekapitulasi
+            </a>
+
+            <a href="{% url 'user_notifications' %}" class="nav-link active">
+                <span class="nav-icon">&#9827;</span>
+                Notifikasi
+            </a>
+
+            <a href="{% url 'user_profile' %}" class="nav-link">
+                <span class="nav-icon">&#9825;</span>
+                Profil
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="admin-profile-dropdown" id="userProfileDropdown">
+                <div class="dropdown-heading">Profil USER</div>
+
+                <div class="dropdown-profile">
+                    <div class="dropdown-avatar">
+                        {{ pegawai.nama_lengkap|first|upper }}
+                    </div>
+                    <div class="dropdown-user-info">
+                        <strong>{{ pegawai.nama_lengkap }}</strong>
+                        <span>Karyawan USER</span>
+                    </div>
+                </div>
+
+                <div class="dropdown-details">
+                    <div class="detail-row">
+                        <span>ID Karyawan</span>
+                        <strong>{{ pegawai.id_karyawan }}</strong>
+                    </div>
+                    <div class="detail-row">
+                        <span>Username</span>
+                        <strong>{{ request.user.username }}</strong>
+                    </div>
+                    <div class="detail-row">
+                        <span>Email</span>
+                        <strong>{{ request.user.email }}</strong>
+                    </div>
+                    <div class="detail-row">
+                        <span>Jenis Akun</span>
+                        <strong>{{ request.user.jenis_akun }}</strong>
+                    </div>
+                </div>
+
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="dropdown-logout">
+                        Keluar dari Akun
+                    </button>
+                </form>
+            </div>
+
+            <button
+                type="button"
+                class="admin-profile admin-profile-trigger"
+                id="userProfileButton"
+                aria-expanded="false"
+                aria-controls="userProfileDropdown"
+            >
+                <div class="avatar">
+                    {{ pegawai.nama_lengkap|first|upper }}
+                </div>
+                <div class="profile-info">
+                    <strong>USER</strong>
+                    <span>{{ pegawai.nama_lengkap }}</span>
+                </div>
+                <span class="profile-chevron">&#8964;</span>
+            </button>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <h1>Notifikasi</h1>
+                <p>Informasi pembayaran dan pemberitahuan akun Anda</p>
+            </div>
+        </header>
+
+        <section class="page-content">
+            <div class="welcome-section">
+                <div>
+                    <h2>Pusat Notifikasi</h2>
+                    <p>
+                        Halo, {{ pegawai.nama_lengkap }}.
+                        Berikut informasi terbaru terkait pembayaran
+                        pembiayaan perumahan Anda.
+                    </p>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <span>Total Notifikasi</span>
+                        <strong>{{ jumlah_notifikasi }}</strong>
+                        <small>Informasi pembayaran Anda</small>
+                    </div>
+                    <div class="stat-icon">&#128276;</div>
+                </div>
+            </div>
+
+            <div class="content-card">
+                <div class="section-heading">
+                    <div>
+                        <h3>Daftar Notifikasi</h3>
+                        <p>Informasi berdasarkan catatan pembayaran Anda</p>
+                    </div>
+                </div>
+
+                <div class="notification-list">
+                    {% for item in notifikasi %}
+                        <div class="notification-item notification-{{ item.jenis }}">
+                            <div class="notification-symbol">
+                                {% if item.jenis == "success" %}
+                                    &#10004;
+                                {% elif item.jenis == "warning" %}
+                                    &#9888;
+                                {% else %}
+                                    &#8505;
+                                {% endif %}
+                            </div>
+
+                            <div class="notification-content">
+                                <strong>{{ item.judul }}</strong>
+                                <p>{{ item.pesan }}</p>
+                                <span>
+                                    {{ item.tanggal|date:"d F Y" }}
+                                </span>
+                            </div>
+                        </div>
+                    {% empty %}
+                        <div class="empty-state">
+                            Belum ada notifikasi untuk ditampilkan.
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const profileButton = document.getElementById("userProfileButton");
+    const profileDropdown = document.getElementById("userProfileDropdown");
+
+    if (profileButton && profileDropdown) {
+        profileButton.addEventListener("click", function (event) {
+            event.stopPropagation();
+
+            const isOpen = profileDropdown.classList.toggle("show");
+            profileButton.setAttribute("aria-expanded", isOpen);
+        });
+
+        document.addEventListener("click", function (event) {
+            if (
+                !profileDropdown.contains(event.target) &&
+                !profileButton.contains(event.target)
+            ) {
+                profileDropdown.classList.remove("show");
+                profileButton.setAttribute("aria-expanded", "false");
+            }
+        });
+    }
+});
+</script>
+
+</body>
+</html>

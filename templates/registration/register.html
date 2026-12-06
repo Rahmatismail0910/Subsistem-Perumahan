@@ -1,0 +1,268 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Buat Akun | Subsistem Perumahan PT ABC</title>
+
+    <link rel="stylesheet" href="{% static 'css/login.css' %}">
+</head>
+
+<body>
+
+<div class="page-container">
+
+    <section class="illustration-panel registration-panel">
+
+        <div class="brand">
+            <div class="brand-logo">
+                <svg viewBox="0 0 40 40" fill="none">
+                    <path d="M5 19L20 7L35 19V34H5V19Z"
+                          stroke="currentColor"
+                          stroke-width="2.5"
+                          stroke-linejoin="round"/>
+                    <path d="M15 34V23H25V34"
+                          stroke="currentColor"
+                          stroke-width="2.5"/>
+                    <path d="M3 19L20 5L37 19"
+                          stroke="currentColor"
+                          stroke-width="2.5"
+                          stroke-linecap="round"/>
+                </svg>
+            </div>
+
+            <div class="brand-text">
+                <h2>PT ABC</h2>
+                <span>PROPERTY MANAGEMENT</span>
+            </div>
+        </div>
+
+        <div class="registration-content">
+
+            <span class="intro-label">
+                ACCOUNT REGISTRATION
+            </span>
+
+            <div class="registration-graphic">
+                <svg viewBox="0 0 500 310"
+                     xmlns="http://www.w3.org/2000/svg"
+                     role="img"
+                     aria-label="Ilustrasi pembuatan akun pengguna">
+
+                    <circle cx="250" cy="150" r="125"
+                            fill="#A6B9A1" opacity=".12"/>
+
+                    <circle cx="250" cy="150" r="100"
+                            stroke="#A6B9A1"
+                            stroke-width="1.5"
+                            stroke-dasharray="5 9"
+                            fill="none"
+                            opacity=".5"/>
+
+                    <circle cx="110" cy="90" r="8" fill="#C6A46A"/>
+                    <circle cx="390" cy="210" r="8" fill="#C6A46A"/>
+
+                    <path d="M130 225L140 215L150 225L140 235Z"
+                          fill="#A6B9A1"/>
+
+                    <rect x="145" y="55" width="210" height="215"
+                          rx="25" fill="#E5C68F"/>
+
+                    <rect x="158" y="68" width="184" height="190"
+                          rx="18" fill="#F5F3EC"/>
+
+                    <circle cx="250" cy="125" r="36" fill="#A6B9A1"/>
+                    <circle cx="250" cy="115" r="14" fill="#173D35"/>
+
+                    <path d="M220 150 C220 126 280 126 280 150
+                             C280 165 220 165 220 150Z"
+                          fill="#173D35"/>
+
+                    <rect x="195" y="185" width="110" height="9"
+                          rx="4.5" fill="#173D35" opacity=".8"/>
+
+                    <rect x="210" y="204" width="80" height="7"
+                          rx="3.5" fill="#A6B9A1"/>
+
+                    <circle cx="345" cy="210" r="42" fill="#173D35"/>
+
+                    <path d="M345 190V230 M325 210H365"
+                          stroke="#E5C68F"
+                          stroke-width="9"
+                          stroke-linecap="round"/>
+
+                    <circle cx="150" cy="115" r="23" fill="#C6A46A"/>
+
+                    <path d="M139 115L147 123L162 106"
+                          stroke="#173D35"
+                          stroke-width="5"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          fill="none"/>
+                </svg>
+            </div>
+
+            <h1>
+                Mulai Perjalanan Anda,
+                <span>Bersama PT ABC.</span>
+            </h1>
+
+            <p>
+                Bergabunglah dengan Subsistem Perumahan PT ABC
+                dan nikmati pengelolaan informasi perumahan
+                yang lebih terstruktur dan efisien.
+            </p>
+
+        </div>
+
+        <div class="left-footer">
+            &copy; 2026 PT ABC. All Rights Reserved.
+        </div>
+
+    </section>
+
+
+    <section class="login-panel registration-form-panel">
+
+        <div class="login-card registration-card">
+
+            <div class="login-heading">
+                <h2>Buat Akun</h2>
+
+                <p>
+                    Masukkan identitas pegawai sesuai data
+                    yang telah terdaftar di PT ABC.
+                </p>
+            </div>
+
+            <form method="POST" class="registration-form">
+
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="registration-errors">
+                        {% for error in form.non_field_errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+
+                <!-- NAMA LENGKAP -->
+
+                <div class="form-group">
+                    <label for="{{ form.nama_lengkap.id_for_label }}">
+                        Nama Lengkap
+                    </label>
+
+                    <div class="input-container">
+                        {{ form.nama_lengkap }}
+                    </div>
+
+                    {% for error in form.nama_lengkap.errors %}
+                        <small class="field-error">{{ error }}</small>
+                    {% endfor %}
+                </div>
+
+
+                <!-- ID KARYAWAN -->
+
+                <div class="form-group">
+                    <label for="{{ form.employee_id.id_for_label }}">
+                        ID Karyawan
+                    </label>
+
+                    <div class="input-container">
+                        {{ form.employee_id }}
+                    </div>
+
+                    {% for error in form.employee_id.errors %}
+                        <small class="field-error">{{ error }}</small>
+                    {% endfor %}
+                </div>
+
+
+                <!-- EMAIL -->
+
+                <div class="form-group">
+                    <label for="{{ form.email.id_for_label }}">
+                        Alamat Email
+                    </label>
+
+                    <div class="input-container">
+                        {{ form.email }}
+                    </div>
+
+                    {% for error in form.email.errors %}
+                        <small class="field-error">{{ error }}</small>
+                    {% endfor %}
+                </div>
+
+
+                <!-- PASSWORD -->
+
+                <div class="form-group">
+                    <label for="{{ form.password1.id_for_label }}">
+                        Password
+                    </label>
+
+                    <div class="input-container">
+                        {{ form.password1 }}
+                    </div>
+
+                    {% for error in form.password1.errors %}
+                        <small class="field-error">{{ error }}</small>
+                    {% endfor %}
+                </div>
+
+
+                <!-- KONFIRMASI PASSWORD -->
+
+                <div class="form-group">
+                    <label for="{{ form.password2.id_for_label }}">
+                        Konfirmasi Password
+                    </label>
+
+                    <div class="input-container">
+                        {{ form.password2 }}
+                    </div>
+
+                    {% for error in form.password2.errors %}
+                        <small class="field-error">{{ error }}</small>
+                    {% endfor %}
+                </div>
+
+
+                <button type="submit" class="login-button">
+                    BUAT AKUN
+                </button>
+
+            </form>
+
+
+            <div class="register-prompt">
+                Sudah punya akun?
+
+                <a href="{% url 'login' %}">
+                    Masuk
+                </a>
+            </div>
+
+
+            <div class="registration-security">
+                <span>&#9826;</span>
+                Pendaftaran akun dilindungi sistem keamanan PT ABC.
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,382 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login | Subsistem Perumahan PT ABC</title>
+
+    <link rel="stylesheet" href="{% static 'css/login.css' %}">
+</head>
+
+<body>
+
+<div class="page-container">
+
+    <!-- BAGIAN KIRI: BRANDING DAN ILUSTRASI -->
+
+    <section class="illustration-panel">
+
+        <div class="brand">
+            <div class="brand-logo">
+                <svg viewBox="0 0 40 40" fill="none">
+                    <path d="M5 19L20 7L35 19V34H5V19Z"
+                          stroke="currentColor"
+                          stroke-width="2.5"
+                          stroke-linejoin="round"/>
+                    <path d="M15 34V23H25V34"
+                          stroke="currentColor"
+                          stroke-width="2.5"/>
+                    <path d="M3 19L20 5L37 19"
+                          stroke="currentColor"
+                          stroke-width="2.5"
+                          stroke-linecap="round"/>
+                </svg>
+            </div>
+
+            <div class="brand-text">
+                <h2>PT ABC</h2>
+                <span>PROPERTY MANAGEMENT</span>
+            </div>
+        </div>
+
+        <div class="intro-content">
+
+            <span class="intro-label">
+                PROPERTY MANAGEMENT SYSTEM
+            </span>
+
+            <h1>
+                Membangun Hunian,
+                <span>Mengelola Masa Depan.</span>
+            </h1>
+
+            <p>
+                Selamat datang di Subsistem Perumahan PT ABC.
+                Platform pengelolaan informasi perumahan
+                yang dirancang untuk menghadirkan pengelolaan
+                hunian yang lebih terstruktur dan efisien.
+            </p>
+
+        </div>
+
+        <!-- ILUSTRASI ARSITEKTUR RUMAH -->
+
+        <div class="house-illustration">
+
+            <div class="illustration-circle"></div>
+
+            <svg
+                class="house-svg"
+                viewBox="0 0 600 390"
+                xmlns="http://www.w3.org/2000/svg"
+                role="img"
+                aria-label="Ilustrasi rumah modern dan lingkungan perumahan"
+            >
+
+                <!-- Matahari -->
+                <circle cx="470" cy="72" r="37"
+                        fill="#C6A46A" opacity=".9"/>
+
+                <!-- Awan -->
+                <path d="M85 92 Q85 72 105 72
+                         Q112 48 140 56
+                         Q160 35 183 58
+                         Q210 58 210 84
+                         L85 92Z"
+                      fill="#F5F3EC" opacity=".14"/>
+
+                <!-- Latar bukit -->
+                <path d="M0 245 Q150 130 300 230
+                         Q450 110 600 225 V390 H0Z"
+                      fill="#A6B9A1" opacity=".25"/>
+
+                <!-- Rumput -->
+                <path d="M0 290 Q180 250 300 290
+                         Q440 240 600 285 V390 H0Z"
+                      fill="#A6B9A1" opacity=".5"/>
+
+                <!-- Rumah belakang -->
+                <g transform="translate(30 125)">
+                    <rect x="30" y="75" width="150" height="115"
+                          fill="#E7E5D9"/>
+                    <path d="M10 80 L105 10 L200 80Z"
+                          fill="#C6A46A"/>
+                    <rect x="55" y="110" width="40" height="45"
+                          fill="#75988A"/>
+                    <rect x="120" y="110" width="35" height="80"
+                          fill="#173D35"/>
+                </g>
+
+                <!-- Rumah utama -->
+                <g transform="translate(190 80)">
+
+                    <!-- Bayangan -->
+                    <ellipse cx="170" cy="280" rx="185" ry="18"
+                             fill="#071F19" opacity=".2"/>
+
+                    <!-- Badan rumah -->
+                    <rect x="30" y="115" width="290" height="165"
+                          rx="3" fill="#F5F3EC"/>
+
+                    <!-- Atap -->
+                    <path d="M0 125 L175 5 L350 125Z"
+                          fill="#C6A46A"/>
+
+                    <path d="M30 125 L175 25 L320 125"
+                          stroke="#E8D1A9"
+                          stroke-width="5"
+                          fill="none"/>
+
+                    <!-- Jendela -->
+                    <rect x="65" y="155" width="72" height="65"
+                          rx="2" fill="#789A8C"/>
+
+                    <path d="M101 155 V220 M65 188 H137"
+                          stroke="#F5F3EC"
+                          stroke-width="4"/>
+
+                    <!-- Pintu -->
+                    <rect x="175" y="165" width="65" height="115"
+                          rx="3" fill="#173D35"/>
+
+                    <circle cx="225" cy="225" r="3"
+                            fill="#C6A46A"/>
+
+                    <!-- Jendela kanan -->
+                    <rect x="260" y="155" width="40" height="65"
+                          fill="#789A8C"/>
+
+                    <path d="M280 155 V220 M260 187 H300"
+                          stroke="#F5F3EC"
+                          stroke-width="3"/>
+
+                </g>
+
+                <!-- Pohon kiri -->
+                <g transform="translate(0 195)">
+                    <rect x="65" y="90" width="12" height="90"
+                          fill="#8C6747"/>
+                    <circle cx="72" cy="68" r="42"
+                            fill="#A6B9A1"/>
+                    <circle cx="45" cy="88" r="25"
+                            fill="#B9CBB2"/>
+                    <circle cx="96" cy="90" r="27"
+                            fill="#829F83"/>
+                </g>
+
+                <!-- Pohon kanan -->
+                <g transform="translate(490 195)">
+                    <rect x="65" y="90" width="12" height="90"
+                          fill="#8C6747"/>
+                    <circle cx="72" cy="68" r="42"
+                            fill="#A6B9A1"/>
+                    <circle cx="45" cy="88" r="25"
+                            fill="#B9CBB2"/>
+                    <circle cx="96" cy="90" r="27"
+                            fill="#829F83"/>
+                </g>
+
+                <!-- Jalan -->
+                <path d="M190 390 L250 345 H390 L455 390Z"
+                      fill="#D6D2C5"/>
+
+            </svg>
+
+            <div class="illustration-caption">
+                <span class="caption-line"></span>
+                <span>BETTER LIVING, BETTER MANAGEMENT</span>
+            </div>
+
+        </div>
+
+        <div class="left-footer">
+            © 2026 PT ABC. All Rights Reserved.
+        </div>
+
+    </section>
+
+
+    <!-- BAGIAN KANAN: FORM LOGIN -->
+
+    <section class="login-panel">
+
+        <div class="login-card">
+
+            <div class="login-heading">
+
+                <h2>Selamat Datang</h2>
+
+                <p>
+                    Silakan masuk menggunakan akun
+                    untuk mengakses sistem perumahan.
+                </p>
+
+            </div>
+
+
+            <!-- PESAN ERROR -->
+
+            {% if form.errors %}
+            <div class="error-message">
+                <span>!</span>
+                <div>
+                    <strong>Login gagal</strong>
+                    <p>Email atau password tidak sesuai.</p>
+                </div>
+            </div>
+            {% endif %}
+
+
+            
+            <!-- FORM LOGIN -->
+
+            <form method="POST" action="{% url 'login' %}">
+
+                {% csrf_token %}
+
+                <div class="form-group">
+
+                    <label for="username">
+                        Alamat Email
+                    </label>
+
+                    <div class="input-container">
+
+                        <svg viewBox="0 0 24 24">
+                            <circle cx="12" cy="8" r="4"/>
+                            <path d="M4 21C4 16.5 7 14 12 14
+                                    C17 14 20 16.5 20 21"/>
+                        </svg>
+
+                        <input
+                            type="email"
+                            id="username"
+                            name="username"
+                            placeholder="Masukkan email"
+                            autocomplete="username"
+                            required
+                            autofocus
+                        >
+
+                    </div>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="password">
+                        Password
+                    </label>
+
+                    <div class="input-container">
+
+                        <svg viewBox="0 0 24 24">
+                            <rect x="4" y="10" width="16" height="11"
+                                rx="2"/>
+                            <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+                        </svg>
+
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Masukkan password"
+                            autocomplete="current-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="toggle-password"
+                            id="togglePassword"
+                            aria-label="Tampilkan password"
+                        >
+                            <svg viewBox="0 0 24 24">
+                                <path d="M2 12S5.5 5 12 5
+                                        S22 12 22 12
+                                        S18.5 19 12 19
+                                        S2 12 2 12Z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <div class="account-options">
+                    <a href="{% url 'password_reset' %}">
+                        Lupa Password?
+                    </a>
+                </div>
+
+                <button type="submit" class="login-button">
+                    <span>MASUK KE SISTEM</span>
+
+                    <svg viewBox="0 0 24 24">
+                        <path d="M5 12H19 M12 5L19 12L12 19"/>
+                    </svg>
+                </button>
+
+            </form>
+
+
+            <div class="register-prompt">
+                Belum memiliki akun?
+                <a href="{% url 'register' %}">
+                    Daftar
+                </a>
+            </div>
+
+
+            <div class="security-notice">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 2L20 5V11
+                             C20 16 16.5 20 12 22
+                             C7.5 20 4 16 4 11V5Z"/>
+                    <path d="M8 12L11 15L16 9"/>
+                </svg>
+
+                <span>Secure Authentication System</span>
+            </div>
+
+
+            <div class="login-footer">
+                <span>© 2026 PT ABC</span>
+                <span class="footer-dot">•</span>
+                <span>Subsistem Perumahan</span>
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+
+<!-- JAVASCRIPT SHOW / HIDE PASSWORD -->
+
+<script>
+    const togglePassword = document.getElementById('togglePassword');
+    const passwordInput = document.getElementById('password');
+
+    togglePassword.addEventListener('click', function () {
+
+        const isPassword = passwordInput.type === 'password';
+
+        passwordInput.type = isPassword ? 'text' : 'password';
+
+        this.setAttribute(
+            'aria-label',
+            isPassword ? 'Sembunyikan password' : 'Tampilkan password'
+        );
+
+    });
+</script>
+
+</body>
+</html>
