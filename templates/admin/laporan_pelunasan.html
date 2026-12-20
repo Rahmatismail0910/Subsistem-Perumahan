@@ -1,0 +1,152 @@
+{% load static %}
+{% load humanize %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laporan Pelunasan</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; padding: 0; background: #f4f6fa; color: #243044; font-family: Arial, sans-serif; }
+.container { max-width: 1250px; margin: auto; }
+.header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 22px; }
+h1 { margin: 0 0 7px; font-size: 26px; }
+.muted { color: #718096; font-size: 13px; }
+a { color: #2563eb; text-decoration: none; }
+.back { display: inline-block; padding: 10px 14px; background: white; border: 1px solid #dce2eb; border-radius: 8px; }
+.summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 22px; }
+.card { background: white; border: 1px solid #e4e9f0; border-radius: 12px; padding: 18px; }
+.card small { color: #718096; }
+.card strong { display: block; font-size: 21px; margin-top: 8px; }
+.filter { display: flex; gap: 10px; flex-wrap: wrap; background: white; padding: 16px; border-radius: 12px; margin-bottom: 22px; }
+input, button { padding: 10px 12px; border: 1px solid #d7deea; border-radius: 7px; }
+input { flex: 1; min-width: 190px; }
+button { background: #2563eb; color: white; border: 0; cursor: pointer; }
+.section { border-radius: 12px; padding: 18px; margin-bottom: 22px; overflow-x: auto; }
+.section.lunas { background: rgba(22, 163, 74, 0.10); border: 1px solid rgba(22, 163, 74, 0.20); }
+.section.tunggakan { background: rgba(220, 38, 38, 0.10); border: 1px solid rgba(220, 38, 38, 0.20); }
+.section h2 { margin: 0 0 15px; font-size: 19px; }
+table { width: 100%; border-collapse: collapse; min-width: 780px; background: rgba(255,255,255,0.75); border-radius: 8px; overflow: hidden; font-size: 13px; }
+th, td { padding: 12px 10px; text-align: left; border-bottom: 1px solid rgba(100,116,139,0.15); }
+th { background: rgba(255,255,255,0.65); color: #536176; }
+.status { font-weight: bold; }
+.green { color: #15803d; }
+.red { color: #b91c1c; }
+.empty { padding: 18px; text-align: center; background: rgba(255,255,255,0.65); border-radius: 8px; color: #718096; }
+@media(max-width: 750px) {
+ body { padding: 15px; }
+ .summary { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+    <link rel="stylesheet" href="{% static "css/admin.css" %}">
+</head>
+<body>
+<div class="admin-layout">
+    {% include "admin/partials/sidebar.html" %}
+    <main class="main-content">
+
+<div class="container">
+    <div class="header">
+        <div>
+            <h1>Laporan Pelunasan</h1>
+            <div class="muted">Riwayat pembayaran lunas dan cicilan yang telah melewati periode jatuh tempo</div>
+        </div>
+        <a class="back" href="{% url 'admin_dashboard' %}">Kembali ke Dashboard</a>
+    </div>
+
+    <div class="summary">
+        <div class="card"><small>Jumlah Pembayaran Lunas</small><strong>{{ jumlah_lunas }}</strong></div>
+        <div class="card"><small>Kontribusi Karyawan Lunas</small><strong>Rp {{ total_lunas_karyawan|floatformat:0|intcomma }}</strong></div>
+        <div class="card"><small>Subsidi Perusahaan Lunas</small><strong>Rp {{ total_lunas_perusahaan|floatformat:0|intcomma }}</strong></div>
+        <div class="card"><small>Total Cicilan Lunas</small><strong>Rp {{ total_lunas|floatformat:0|intcomma }}</strong></div>
+        <div class="card"><small>Jumlah Tunggakan</small><strong>{{ jumlah_tunggakan }}</strong></div>
+        <div class="card"><small>Kontribusi Karyawan Tertunggak</small><strong>Rp {{ total_tunggakan_karyawan|floatformat:0|intcomma }}</strong></div>
+        <div class="card"><small>Subsidi Perusahaan Tertunggak</small><strong>Rp {{ total_tunggakan_perusahaan|floatformat:0|intcomma }}</strong></div>
+        <div class="card"><small>Total Cicilan Tertunggak</small><strong>Rp {{ total_tunggakan|floatformat:0|intcomma }}</strong></div>
+    </div>
+
+    <form method="get" class="filter">
+        <input type="text" name="q" value="{{ kata_kunci }}" placeholder="Cari nama atau ID karyawan...">
+        <button type="submit">Cari</button>
+        <a class="back" href="{% url 'laporan_pelunasan' %}">Reset</a>
+    </form>
+
+    <section class="section lunas">
+        <h2 class="green">Riwayat Pembayaran Lunas</h2>
+        {% if daftar_lunas %}
+        <table>
+            <thead>
+                <tr>
+                    <th>No.</th>
+                    <th>ID Karyawan</th>
+                    <th>Nama Karyawan</th>
+                    <th>Periode</th>
+                    <th>Kontribusi Karyawan</th>
+                    <th>Subsidi Perusahaan</th>
+                    <th>Total Cicilan</th>
+                    <th>Tanggal Pembayaran</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in daftar_lunas %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ item.pegawai.id_karyawan }}</td>
+                    <td>{{ item.pegawai.nama_lengkap }}</td>
+                    <td>{{ item.periode|date:"F Y" }}</td>
+                    <td>Rp {{ item.jumlah_bayar|floatformat:0|intcomma }}</td>
+                    <td>Rp {{ item.jumlah_subsidi_perusahaan|floatformat:0|intcomma }}</td>
+                    <td>Rp {{ item.total_cicilan|floatformat:0|intcomma }}</td>
+                    <td>{{ item.tanggal_pembayaran|date:"d-m-Y"|default:"-" }}</td>
+                    <td class="status green">Lunas</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty">Belum ada riwayat pembayaran lunas.</div>
+        {% endif %}
+    </section>
+
+    <section class="section tunggakan">
+        <h2 class="red">Riwayat Tunggakan</h2>
+        {% if daftar_tunggakan %}
+        <table>
+            <thead>
+                <tr>
+                    <th>No.</th>
+                    <th>ID Karyawan</th>
+                    <th>Nama Karyawan</th>
+                    <th>Periode Tunggakan</th>
+                    <th>Kontribusi Karyawan</th>
+                    <th>Subsidi Perusahaan</th>
+                    <th>Total Tagihan</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in daftar_tunggakan %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ item.pegawai.id_karyawan }}</td>
+                    <td>{{ item.pegawai.nama_lengkap }}</td>
+                    <td>{{ item.periode|date:"F Y" }}</td>
+                    <td>Rp {{ item.jumlah_bayar|floatformat:0|intcomma }}</td>
+                    <td>Rp {{ item.jumlah_subsidi_perusahaan|floatformat:0|intcomma }}</td>
+                    <td>Rp {{ item.total_cicilan|floatformat:0|intcomma }}</td>
+                    <td class="status red">Belum Lunas / Terlambat</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty">Tidak ada cicilan yang tercatat sebagai tunggakan.</div>
+        {% endif %}
+    </section>
+</div>
+    </main>
+</div>
+</body>
+</html>

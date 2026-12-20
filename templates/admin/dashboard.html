@@ -1,5 +1,5 @@
 ﻿
-{% load static %}
+{% load static humanize %}
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -59,122 +59,377 @@
                 max-width: 100%;
             }
         }
+    
+        /* Pencarian dan filter ADMIN */
+        .employee-search {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin: 20px 2mm 14px auto;
+            max-width: 560px;
+        }
+
+        .employee-search input {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .search-icon-button,
+        .filter-icon-button {
+            width: 43px;
+            height: 43px;
+            flex: 0 0 43px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(71, 118, 199, .22);
+            border-radius: 10px;
+            background: rgba(71, 118, 199, .12);
+            color: #244f91;
+            cursor: pointer;
+            transition: background .2s ease, border-color .2s ease;
+        }
+
+        .search-icon-button:hover,
+        .filter-icon-button:hover {
+            background: rgba(71, 118, 199, .22);
+            border-color: rgba(71, 118, 199, .38);
+        }
+
+        .search-icon-button svg,
+        .filter-icon-button svg {
+            width: 20px;
+            height: 20px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .filter-menu {
+            width: min(320px, 100%);
+            margin: -5px 2mm 14px auto;
+            padding: 16px;
+            border: 1px solid #e0e6ef;
+            border-radius: 12px;
+            background: #fff;
+            box-shadow: 0 8px 24px rgba(20, 40, 75, .10);
+        }
+
+        .filter-menu[hidden] {
+            display: none !important;
+        }
+
+        .filter-menu label {
+            display: block;
+            margin: 8px 0 6px;
+            color: #34445c;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .filter-menu select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #dce2ea;
+            border-radius: 8px;
+            background: #fff;
+            color: #26364d;
+        }
+
+        .filter-reset-button {
+            width: 100%;
+            margin-top: 12px;
+            padding: 9px 12px;
+            border: 1px solid #dce2ea;
+            border-radius: 8px;
+            background: #f4f7fb;
+            color: #34445c;
+            cursor: pointer;
+        }
+
+        .filter-reset-button:hover {
+            background: #eaf0f8;
+        }
+
+        @media (max-width: 600px) {
+            .employee-search {
+                max-width: 100%;
+            }
+        }
+
+    
+        /* Samakan ukuran ikon dengan halaman Data Cicilan */
+        .search-icon-button,
+        .filter-icon-button {
+            width: 42px;
+            height: 42px;
+            flex: 0 0 42px;
+            padding: 0;
+            border: 1px solid rgba(52, 64, 84, 0.16);
+            border-radius: 9px;
+            background: rgba(52, 64, 84, 0.06);
+            color: #344054;
+        }
+
+        .search-icon-button svg,
+        .filter-icon-button svg {
+            width: 19px;
+            height: 19px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .search-icon-button:hover,
+        .filter-icon-button:hover {
+            background: rgba(52, 64, 84, 0.12);
+            border-color: rgba(52, 64, 84, 0.24);
+            color: #344054;
+        }
+
+    
+        /* FINAL: Paksa tampilan tombol pencarian dan filter */
+        .employee-search button.search-icon-button,
+        .employee-search button.filter-icon-button {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            box-sizing: border-box !important;
+            width: 42px !important;
+            min-width: 42px !important;
+            max-width: 42px !important;
+            height: 42px !important;
+            min-height: 42px !important;
+            flex: 0 0 42px !important;
+            padding: 0 !important;
+            border: 1px solid rgba(52, 64, 84, 0.16) !important;
+            border-radius: 9px !important;
+            background: rgba(52, 64, 84, 0.06) !important;
+            color: #344054 !important;
+            box-shadow: none !important;
+            cursor: pointer !important;
+            transition: background .2s ease, border-color .2s ease !important;
+        }
+
+        .employee-search button.search-icon-button svg,
+        .employee-search button.filter-icon-button svg {
+            display: block !important;
+            width: 19px !important;
+            min-width: 19px !important;
+            height: 19px !important;
+            fill: none !important;
+            stroke: currentColor !important;
+            stroke-width: 1.8 !important;
+            stroke-linecap: round !important;
+            stroke-linejoin: round !important;
+        }
+
+        .employee-search button.search-icon-button:hover,
+        .employee-search button.filter-icon-button:hover {
+            background: rgba(52, 64, 84, 0.12) !important;
+            border-color: rgba(52, 64, 84, 0.24) !important;
+            color: #344054 !important;
+        }
+
+    
+        .nav-report {
+            width: 100%;
+        }
+        .nav-report summary {
+            list-style: none;
+            cursor: pointer;
+            position: relative;
+            user-select: none;
+        }
+        .nav-report summary::-webkit-details-marker {
+            display: none;
+        }
+        
+        .nav-report summary::after {
+            content: "\25BC";
+            position: absolute;
+            right: 16px;
+            font-size: 12px;
+            line-height: 1;
+        }
+        .nav-report[open] summary::after {
+            content: "\25B2";
+        }
+        .nav-report-submenu {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin: 5px 8px 8px;
+            padding: 8px;
+            border-radius: 9px;
+            background: #d9f99d;
+        }
+        .nav-report-submenu a {
+            display: block;
+            padding: 9px 12px;
+            border-radius: 7px;
+            color: #365314;
+            text-decoration: none;
+            font-size: 13px;
+            opacity: 1;
+            transition: background .2s ease;
+        }
+        .nav-report-submenu a:hover {
+            background: #bef264;
+        }
+
+
+        .quick-grid a.quick-card {
+            display: block;
+            color: inherit;
+            text-decoration: none;
+            cursor: pointer;
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+        .quick-grid a.quick-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(20, 40, 75, .12);
+        }
+    
+        /* Statistik kelayakan dan pemilihan rumah */
+        .housing-stat-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 22px;
+        }
+
+        .housing-stat-card {
+            background: #fff;
+            border: 1px solid #e7ebf1;
+            border-radius: 13px;
+            padding: 20px;
+            box-shadow: 0 3px 12px rgba(20, 40, 75, .04);
+        }
+
+        .housing-stat-label {
+            color: #667085;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .housing-stat-number {
+            margin: 9px 0 5px;
+            color: #243b5a;
+            font-size: 28px;
+            font-weight: 750;
+        }
+
+        .housing-stat-note {
+            color: #8490a2;
+            font-size: 12px;
+        }
+
+        .selection-chart {
+            background: #fff;
+            border: 1px solid #e7ebf1;
+            border-radius: 13px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+
+        .selection-chart h3 {
+            margin: 0 0 18px;
+            color: #26364d;
+            font-size: 16px;
+        }
+
+        .selection-row {
+            margin-bottom: 16px;
+        }
+
+        .selection-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .selection-info {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 7px;
+            color: #475467;
+            font-size: 13px;
+        }
+
+        .selection-track {
+            height: 11px;
+            overflow: hidden;
+            background: #edf1f6;
+            border-radius: 20px;
+        }
+
+        .selection-fill {
+            height: 100%;
+            border-radius: 20px;
+            transition: width .3s ease;
+        }
+
+        .selection-fill.selected {
+            background: #27966c;
+        }
+
+        .selection-fill.not-selected {
+            background: #e3a33c;
+        }
+
+        .employee-table {
+            min-width: 1250px;
+        }
+
+        .employee-table td {
+            vertical-align: middle;
+        }
+
+        .employee-subtext {
+            display: block;
+            margin-top: 4px;
+            color: #8490a2;
+            font-size: 11px;
+        }
+
+        .detail-dashboard-link {
+            display: inline-block;
+            padding: 7px 12px;
+            border-radius: 7px;
+            background: #edf3fc;
+            color: #244f91;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 650;
+            white-space: nowrap;
+        }
+
+        .detail-dashboard-link:hover {
+            background: #dce8fa;
+        }
+
+        .house-not-selected {
+            color: #98a2b3;
+            font-style: italic;
+        }
+
+        @media (max-width: 900px) {
+            .housing-stat-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
     </style>
 </head>
 <body>
 <div class="admin-layout">
 
 
-<aside class="sidebar">
-
-    <div class="brand">
-        <div class="brand-mark">P</div>
-        <div class="brand-name">
-            PT ABC
-            <small>SUBSISTEM PERUMAHAN</small>
-        </div>
-    </div>
-
-    <div class="nav-label">Menu utama</div>
-
-    <nav class="nav-menu">
-        <a href="{% url 'admin_dashboard' %}" class="nav-link active">
-            Dashboard
-        </a>
-
-        <a href="{% url 'data_karyawan' %}" class="nav-link">
-            Data Karyawan
-        </a>
-
-        <a href="#fitur-berikutnya" class="nav-link">
-            Pembiayaan Rumah
-        </a>
-
-        <a href="#fitur-berikutnya" class="nav-link">
-            Data Cicilan
-        </a>
-
-        <a href="#fitur-berikutnya" class="nav-link">
-            Pembayaran
-        </a>
-
-        <a href="#fitur-berikutnya" class="nav-link">
-            Rekap Laporan
-        </a>
-
-        <a href="#fitur-berikutnya" class="nav-link">
-            Notifikasi
-        </a>
-    </nav>
-
-    <div class="sidebar-bottom">
-
-        <div class="admin-profile-dropdown" id="adminProfileDropdown">
-            <div class="dropdown-heading">Profil ADMIN</div>
-
-            <div class="dropdown-profile">
-                <div class="dropdown-avatar">
-                    {{ request.user.employee.nama_lengkap|first|upper }}
-                </div>
-
-                <div class="dropdown-user-info">
-                    <strong>{{ request.user.employee.nama_lengkap }}</strong>
-                    <span>ADMIN Operasional</span>
-                </div>
-            </div>
-
-            <div class="dropdown-details">
-                <div class="detail-row">
-                    <span>ID Karyawan</span>
-                    <strong>{{ request.user.employee.id_karyawan }}</strong>
-                </div>
-
-                <div class="detail-row">
-                    <span>Username</span>
-                    <strong>{{ request.user.username }}</strong>
-                </div>
-
-                <div class="detail-row">
-                    <span>Email</span>
-                    <strong>{{ request.user.email }}</strong>
-                </div>
-
-                <div class="detail-row">
-                    <span>Jenis Akun</span>
-                    <strong>{{ request.user.jenis_akun }}</strong>
-                </div>
-            </div>
-
-            <form method="post" action="{% url 'logout' %}">
-                {% csrf_token %}
-                <button type="submit" class="dropdown-logout">
-                    Keluar dari Akun
-                </button>
-            </form>
-        </div>
-
-        <button
-            type="button"
-            class="admin-profile admin-profile-trigger"
-            id="adminProfileButton"
-            aria-expanded="false"
-            aria-controls="adminProfileDropdown"
-        >
-            <div class="avatar">
-                {{ request.user.employee.nama_lengkap|first|upper }}
-            </div>
-
-            <div class="profile-info">
-                <strong>ADMIN Operasional</strong>
-                <span>{{ request.user.employee.nama_lengkap }}</span>
-            </div>
-
-            
-        </button>
-
-    </div>
-
-</aside>
+{% include "admin/partials/sidebar.html" %}
 
     <main class="main-content">
         <header class="topbar">
@@ -202,9 +457,8 @@
             <article class="stat-card">
                 <div class="stat-top">
                     <div class="stat-label">Karyawan memenuhi syarat</div>
-                    
                 </div>
-                <div class="stat-number">{{ jumlah_pegawai }}</div>
+                <div class="stat-number">{{ total_pegawai_memenuhi_syarat }}</div>
                 <div class="stat-note">
                     Karyawan USER aktif dengan masa kerja minimal 5 tahun
                 </div>
@@ -213,7 +467,6 @@
             <article class="stat-card">
                 <div class="stat-top">
                     <div class="stat-label">Masa kerja minimum</div>
-                    
                 </div>
                 <div class="stat-number">5 Tahun</div>
                 <div class="stat-note">
@@ -224,13 +477,96 @@
             <article class="stat-card">
                 <div class="stat-top">
                     <div class="stat-label">Tahun operasional</div>
-                    
                 </div>
                 <div class="stat-number">{{ tahun_sekarang }}</div>
                 <div class="stat-note">
                     Tahun acuan perhitungan masa kerja
                 </div>
             </article>
+        </section>
+
+        <section class="housing-stat-grid">
+            <article class="housing-stat-card">
+                <div class="housing-stat-label">Total memenuhi syarat</div>
+                <div class="housing-stat-number">{{ total_pegawai_memenuhi_syarat }}</div>
+                <div class="housing-stat-note">Pegawai aktif dengan masa kerja minimal 5 tahun</div>
+            </article>
+
+            <article class="housing-stat-card">
+                <div class="housing-stat-label">Sudah memilih rumah</div>
+                <div class="housing-stat-number">{{ jumlah_sudah_memilih }}</div>
+                <div class="housing-stat-note">Pegawai yang sudah memiliki pilihan rumah</div>
+            </article>
+
+            <article class="housing-stat-card">
+                <div class="housing-stat-label">Belum memilih rumah</div>
+                <div class="housing-stat-number">{{ jumlah_belum_memilih }}</div>
+                <div class="housing-stat-note">Pegawai yang belum menentukan pilihan rumah</div>
+            </article>
+        </section>
+
+        <section class="selection-chart">
+            <h3>Statistik Pemilihan Rumah</h3>
+
+            <div class="selection-row">
+                <div class="selection-info">
+                    <span>Sudah memilih rumah</span>
+                    <strong>{{ jumlah_sudah_memilih }} pegawai</strong>
+                </div>
+                <div class="selection-track">
+                    <div class="selection-fill selected"
+                         style="width: {% widthratio jumlah_sudah_memilih total_pegawai_memenuhi_syarat 100 %}%;">
+                    </div>
+                </div>
+            </div>
+
+            <div class="selection-row">
+                <div class="selection-info">
+                    <span>Belum memilih rumah</span>
+                    <strong>{{ jumlah_belum_memilih }} pegawai</strong>
+                </div>
+                <div class="selection-track">
+                    <div class="selection-fill not-selected"
+                         style="width: {% widthratio jumlah_belum_memilih total_pegawai_memenuhi_syarat 100 %}%;">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="selection-chart">
+            <h3>Ringkasan Pembayaran Bulan Berjalan</h3>
+
+            <div class="housing-stat-grid">
+                <article class="housing-stat-card">
+                    <div class="housing-stat-label">Total Tagihan</div>
+                    <div class="housing-stat-number">
+                        {{ total_tagihan_bulan_ini }}
+                    </div>
+                    <div class="housing-stat-note">
+                        Tagihan yang tercatat pada periode ini
+                    </div>
+                </article>
+
+                <article class="housing-stat-card">
+                    <div class="housing-stat-label">Sudah Lunas</div>
+                    <div class="housing-stat-number">
+                        {{ pembayaran_lunas_bulan_ini }}
+                    </div>
+                    <div class="housing-stat-note">
+                        Tagihan yang telah dibayar lunas
+                    </div>
+                </article>
+
+                <article class="housing-stat-card">
+                    <div class="housing-stat-label">Belum Lunas</div>
+                    <div class="housing-stat-number">
+                        {{ pembayaran_belum_lunas_bulan_ini }}
+                    </div>
+                    <div class="housing-stat-note">
+                        Tagihan yang masih belum dibayar lunas
+                    </div>
+                </article>
+            </div>
         </section>
 
         <section class="panel" id="karyawan">
@@ -248,20 +584,47 @@
             </div>
 
             
-        <form method="get" class="employee-search">
-                <input
-                    type="search"
-                    name="q"
-                    value="{{ kata_kunci }}"
-                    placeholder="Cari berdasarkan nama karyawan..."
-                    aria-label="Cari nama karyawan"
-                >
-                <button type="submit">Cari</button>
+                <form method="get" class="employee-search" id="formPencarianDashboard">
+            <input
+                type="search"
+                name="q"
+                id="cariDashboard"
+                value="{{ kata_kunci }}"
+                placeholder="Cari ID atau nama karyawan..."
+                aria-label="Cari ID atau nama karyawan"
+            >
+            <button type="submit" class="search-icon-button" aria-label="Cari">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="10.8" cy="10.8" r="6.8"></circle>
+                    <path d="m16 16 5 5"></path>
+                </svg>
+            </button>
+            <button type="button" class="filter-icon-button" id="tombolFilterDashboard"
+                    aria-label="Buka filter" aria-expanded="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 5h18l-7 8v6l-4 2v-8L3 5z"></path>
+                </svg>
+            </button>
+            {% if kata_kunci %}
+                <a href="{% url 'admin_dashboard' %}" class="reset-search">Reset</a>
+            {% endif %}
+        </form>
 
-                {% if kata_kunci %}
-                    <a href="?" class="reset-search">Reset</a>
-                {% endif %}
-            </form>
+        <div class="filter-menu" id="menuFilterDashboard" hidden>
+            <label for="filterUrutanDashboard">Urutkan data berdasarkan</label>
+            <select id="filterUrutanDashboard">
+                <option value="id_asc">ID karyawan: Terendah ke tertinggi</option>
+                <option value="id_desc">ID karyawan: Tertinggi ke terendah</option>
+                <option value="cicilan_asc">Cicilan bulanan: Terendah ke tertinggi</option>
+                <option value="cicilan_desc">Cicilan bulanan: Tertinggi ke terendah</option>
+                <option value="nama_asc">Nama karyawan: A - Z</option>
+                <option value="nama_desc">Nama karyawan: Z - A</option>
+            </select>
+            <button type="button" class="filter-reset-button" id="resetFilterDashboard">
+                Reset pengurutan
+            </button>
+        </div>
+
 
             <div class="search-result">
                 {% if kata_kunci %}
@@ -278,31 +641,108 @@
                         <th>No.</th>
                         <th>ID Karyawan</th>
                         <th>Nama Lengkap</th>
+                        <th>Nomor Telepon</th>
+                        <th>Rumah Dipilih</th>
+                        <th>Bank / Rekening</th>
                         <th>Gaji</th>
                         <th>Cicilan Bulanan</th>
+                        <th>Potongan 40%</th>
+                        <th>Subsidi 60%</th>
+                        <th>Detail</th>
                     </tr>
                 </thead>
 
                 <tbody>
                     {% for pegawai in daftar_pegawai %}
-                    <tr>
+                    <tr
+                        data-search="{{ pegawai.id_karyawan }} {{ pegawai.nama_lengkap }} {{ pegawai.nama_rumah_dipilih }} {{ pegawai.nama_bank }} {{ pegawai.nomor_rekening }}"
+                        data-status="{{ pegawai.status_filter }}"
+                        data-id="{{ pegawai.id_karyawan|escape }}"
+                        data-nama="{{ pegawai.nama_lengkap|escape }}"
+                        data-cicilan="{{ pegawai.cicilan_bulanan_dashboard|default_if_none:0 }}"
+                    >
                         <td>{{ forloop.counter }}</td>
-                        <td class="employee-id">{{ pegawai.id_karyawan }}</td>
-                        <td>{{ pegawai.nama_lengkap }}</td>
-                        <td class="salary">
-                            Rp {{ pegawai.gaji|floatformat:0 }}
+
+                        <td class="employee-id">
+                            {{ pegawai.id_karyawan }}
                         </td>
+
+                        <td>
+                            <strong>{{ pegawai.nama_lengkap }}</strong>
+                        </td>
+
+                        <td>
+                            {% if pegawai.nomor_telepon_dashboard %}
+                                {{ pegawai.nomor_telepon_dashboard }}
+                            {% else %}
+                                <span class="employee-subtext">Belum tersedia</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if pegawai.rumah_dipilih %}
+                                <strong>{{ pegawai.nama_rumah_dipilih }}</strong>
+                                <span class="employee-subtext">
+                                    {{ pegawai.rumah_dipilih.tipe_rumah }}
+                                </span>
+                            {% else %}
+                                <span class="house-not-selected">
+                                    Belum memilih rumah
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if pegawai.nama_bank %}
+                                {{ pegawai.nama_bank }}
+                            {% else %}
+                                Belum tersedia
+                            {% endif %}
+                            <span class="employee-subtext">
+                                {{ pegawai.nomor_rekening|default:"Rekening belum tersedia" }}
+                            </span>
+                        </td>
+
                         <td class="salary">
-                            {% if pegawai.cicilan_bulanan %}
-                                Rp {{ pegawai.cicilan_bulanan|floatformat:0 }}
+                            Rp {{ pegawai.gaji|floatformat:0|intcomma }}
+                        </td>
+
+                        <td class="salary">
+                            {% if pegawai.cicilan_bulanan_dashboard %}
+                                Rp {{ pegawai.cicilan_bulanan_dashboard|floatformat:0|intcomma }}
                             {% else %}
                                 Belum ditentukan
                             {% endif %}
                         </td>
+
+                        <td class="salary">
+                            {% if pegawai.potongan_karyawan_dashboard != None %}
+                                Rp {{ pegawai.potongan_karyawan_dashboard|floatformat:0|intcomma }}
+                            {% else %}
+                                ?
+                            {% endif %}
+                        </td>
+
+                        <td class="salary">
+                            {% if pegawai.subsidi_perusahaan_dashboard != None %}
+                                Rp {{ pegawai.subsidi_perusahaan_dashboard|floatformat:0|intcomma }}
+                            {% else %}
+                                ?
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <a
+                                href="{% url 'detail_rekap_karyawan' pegawai.id %}"
+                                class="detail-dashboard-link"
+                            >
+                                Lihat Detail
+                            </a>
+                        </td>
                     </tr>
                     {% empty %}
                     <tr>
-                        <td colspan="5" class="empty-state">
+                        <td colspan="11" class="empty-state">
                             Belum ada karyawan USER aktif yang memenuhi
                             persyaratan masa kerja minimal 5 tahun.
                         </td>
@@ -311,27 +751,133 @@
                 </tbody>
             </table>
         </div>
-
         </section>
 
         <section class="quick-grid" id="fitur-berikutnya">
-            <article class="quick-card">
-                <strong>Pembiayaan Rumah</strong>
-                <p>Pengelolaan harga rumah, DP awal, dan rencana tenor cicilan.</p>
-            </article>
-            <article class="quick-card">
-                <strong>Data Cicilan</strong>
+            <a href="{% url 'kelola_rumah' %}" class="quick-card">
+                <strong>Daftar Perumahan</strong>
+                <p>Pengelolaan katalog rumah, harga, dan foto rumah yang ditawarkan kepada karyawan.</p>
+            </a>
+            <a href="{% url 'data_cicilan' %}" class="quick-card">
+                <strong>Daftar Cicilan</strong>
                 <p>Pengelolaan cicilan ke, potongan 40%, subsidi 60%, dan sisa cicilan.</p>
-            </article>
-            <article class="quick-card">
-                <strong>Rekap Laporan</strong>
+            </a>
+            <a href="{% url 'rekap_karyawan' %}" class="quick-card">
+                <strong>History dan Rekapitulasi</strong>
                 <p>Rekap pembayaran dan informasi cicilan untuk karyawan.</p>
-            </article>
+            </a>
         </section>
     </main>
 </div>
 
 <script>
+
+    // Pencarian dan pengurutan tabel Dashboard
+    (() => {
+        const input = document.getElementById("cariDashboard");
+        const toggle = document.getElementById("tombolFilterDashboard");
+        const menu = document.getElementById("menuFilterDashboard");
+        const sortSelect = document.getElementById("filterUrutanDashboard");
+        const reset = document.getElementById("resetFilterDashboard");
+        const table = document.querySelector(".employee-table");
+
+        if (!input || !toggle || !menu || !sortSelect || !reset || !table) return;
+
+        const tbody = table.querySelector("tbody");
+        const rows = [...tbody.querySelectorAll("tr[data-search]")];
+        const originalOrder = [...rows];
+        const result = document.querySelector(".search-result");
+        const count = document.querySelector(".panel-header .count-label");
+
+        function compareText(a, b) {
+            return a.localeCompare(b, "id", {
+                numeric: true,
+                sensitivity: "base"
+            });
+        }
+
+        function sortRows() {
+            const mode = sortSelect.value;
+            const sorted = [...originalOrder];
+
+            sorted.sort((a, b) => {
+                if (mode === "cicilan_asc" || mode === "cicilan_desc") {
+                    const valueA = Number(a.dataset.cicilan) || 0;
+                    const valueB = Number(b.dataset.cicilan) || 0;
+                    return mode === "cicilan_asc"
+                        ? valueA - valueB
+                        : valueB - valueA;
+                }
+
+                if (mode === "nama_asc" || mode === "nama_desc") {
+                    const comparison = compareText(
+                        a.dataset.nama || "",
+                        b.dataset.nama || ""
+                    );
+                    return mode === "nama_asc" ? comparison : -comparison;
+                }
+
+                if (mode === "id_asc" || mode === "id_desc") {
+                    const comparison = compareText(
+                        a.dataset.id || "",
+                        b.dataset.id || ""
+                    );
+                    return mode === "id_asc" ? comparison : -comparison;
+                }
+
+                return originalOrder.indexOf(a) - originalOrder.indexOf(b);
+            });
+
+            sorted.forEach(row => tbody.appendChild(row));
+        }
+
+        function applyFilter() {
+            const keyword = input.value.trim().toLowerCase();
+            let visible = 0;
+
+            rows.forEach(row => {
+                const matchSearch = (row.dataset.search || "")
+                    .toLowerCase()
+                    .includes(keyword);
+
+                row.hidden = !matchSearch;
+
+                if (matchSearch) visible++;
+            });
+
+            sortRows();
+
+            let nomor = 1;
+            rows.forEach(row => {
+                if (!row.hidden) {
+                    const firstCell = row.querySelector("td");
+                    if (firstCell) firstCell.textContent = nomor++;
+                }
+            });
+
+            if (count) count.textContent = visible + " Karyawan";
+            if (result) {
+                result.textContent =
+                    "Menampilkan " + visible + " dari " + rows.length + " karyawan.";
+            }
+        }
+
+        toggle.addEventListener("click", () => {
+            menu.hidden = !menu.hidden;
+            toggle.setAttribute("aria-expanded", String(!menu.hidden));
+        });
+
+        input.addEventListener("input", applyFilter);
+        sortSelect.addEventListener("change", applyFilter);
+
+        reset.addEventListener("click", () => {
+            sortSelect.value = "id_asc";
+            applyFilter();
+        });
+
+        applyFilter();
+    })();
+
     const adminProfileButton = document.getElementById("adminProfileButton");
     const adminProfileDropdown = document.getElementById("adminProfileDropdown");
 
@@ -364,6 +910,13 @@
 
 </body>
 </html>
+
+
+
+
+
+
+
 
 
 

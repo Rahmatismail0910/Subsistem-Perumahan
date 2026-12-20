@@ -1,0 +1,666 @@
+
+{% load static humanize %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pembayaran Cicilan | Subsistem Perumahan PT ABC</title>
+    <link rel="stylesheet" href="{% static 'css/admin.css' %}">
+    <style>
+        .employee-search {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin: 20px 2mm 20px auto;
+            max-width: 520px;
+        }
+
+        .employee-search input {
+            flex: 1;
+            min-width: 0;
+            padding: 12px 15px;
+            border: 1px solid #dce2ea;
+            border-radius: 9px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .employee-search input:focus {
+            border-color: #4776c7;
+            box-shadow: 0 0 0 3px rgba(71, 118, 199, 0.12);
+        }
+
+        .employee-search button,
+        .reset-search {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 9px;
+            background: #244f91;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .reset-search {
+            background: #edf1f6;
+            color: #344054;
+        }
+
+        .search-result {
+            margin-left: 2mm;
+            color: #667085;
+            font-size: 13px;
+            margin-bottom: 14px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px !important;
+            color: #7b8493;
+        }
+
+        .salary {
+            white-space: nowrap;
+        }
+
+        .employee-table td,
+        .employee-table th {
+            white-space: nowrap;
+        }
+
+        .grade-pill {
+            display: inline-block;
+            padding: 5px 11px;
+            border-radius: 20px;
+            background: #eaf1ff;
+            color: #244f91;
+            font-size: 12px;
+            font-weight: 700;
+        }
+    
+        /* Perbaikan posisi sidebar dan profil ADMIN */
+        .sidebar {
+            height: 100vh;
+            height: 100dvh;
+            box-sizing: border-box;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        .sidebar-bottom {
+            flex-shrink: 0;
+            margin-top: auto;
+        }
+
+        .admin-profile-trigger {
+            width: 100%;
+            min-height: 58px;
+            flex-shrink: 0;
+        }
+
+        /* FIX FINAL SIDEBAR DATA KARYAWAN */
+        body .admin-layout aside.sidebar {
+            position: fixed !important;
+            top: 0 !important;
+            bottom: 0 !important;
+            left: 0 !important;
+            height: 100vh !important;
+            height: 100dvh !important;
+            box-sizing: border-box !important;
+            display: flex !important;
+            flex-direction: column !important;
+            overflow-y: auto !important;
+            overflow-x: hidden !important;
+            padding-bottom: 18px !important;
+        }
+
+        body .admin-layout aside.sidebar .sidebar-bottom {
+            position: relative !important;
+            flex-shrink: 0 !important;
+            margin-top: auto !important;
+            width: 100% !important;
+            box-sizing: border-box !important;
+        }
+
+        body .admin-layout aside.sidebar .admin-profile-trigger {
+            display: flex !important;
+            width: 100% !important;
+            min-height: 58px !important;
+            flex-shrink: 0 !important;
+            box-sizing: border-box !important;
+        }
+
+        .financing-form {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+            padding: 20px 2mm;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #344054;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px 14px;
+            border: 1px solid #dce2ea;
+            border-radius: 9px;
+            font-size: 14px;
+        }
+
+        .submit-button {
+            grid-column: 1 / -1;
+            justify-self: start;
+            padding: 12px 22px;
+            border: none;
+            border-radius: 9px;
+            background: #244f91;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .form-error {
+            color: #b42318;
+            font-size: 13px;
+        }
+
+        @media (max-width: 700px) {
+            .financing-form {
+                grid-template-columns: 1fr;
+            }
+        }
+        .payment-overview {
+            background: #fff;
+            border: 1px solid #e7ebf1;
+            border-radius: 14px;
+            padding: 24px;
+            margin-bottom: 26px;
+            box-shadow: 0 3px 12px rgba(16,24,40,.04);
+        }
+
+        .payment-overview h2,
+        .payment-table-heading {
+            margin: 0 0 10px;
+            color: #253247;
+            font-size: 19px;
+        }
+
+        .payment-period {
+            color: #667085;
+            font-size: 14px;
+            margin-bottom: 22px;
+        }
+
+        .payment-total {
+            color: #344054;
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 14px;
+        }
+
+        .payment-total strong {
+            color: #244f91;
+            font-size: 25px;
+            margin-left: 5px;
+        }
+
+        .payment-bar {
+            display: flex;
+            width: 100%;
+            height: 25px;
+            overflow: hidden;
+            border-radius: 30px;
+            background: #edf0f4;
+        }
+
+        .payment-bar-paid {
+            height: 100%;
+            background: #16a36a;
+        }
+
+        .payment-bar-unpaid {
+            height: 100%;
+            background: #e34b4b;
+        }
+
+        .payment-legend {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .payment-legend-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .payment-dot {
+            width: 11px;
+            height: 11px;
+            min-width: 11px;
+            border-radius: 50%;
+            margin-top: 5px;
+        }
+
+        .payment-dot-paid { background: #16a36a; }
+        .payment-dot-unpaid { background: #e34b4b; }
+
+        .payment-legend-label {
+            color: #667085;
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .payment-legend-value {
+            color: #253247;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .payment-table-section {
+            background: #fff;
+            border: 1px solid #e7ebf1;
+            border-radius: 14px;
+            padding: 22px;
+            box-shadow: 0 3px 12px rgba(16,24,40,.04);
+        }
+
+        .payment-table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .payment-table {
+            width: 100%;
+            min-width: 1250px;
+            border-collapse: collapse;
+            table-layout: auto;
+        }
+
+        .payment-table th {
+            background: #f5f7fa;
+            color: #475467;
+            font-size: 12px;
+            font-weight: 700;
+            text-align: left;
+            padding: 15px 13px;
+            white-space: nowrap;
+            border-bottom: 1px solid #e4e7ec;
+        }
+
+        .payment-table td {
+            padding: 15px 13px;
+            color: #344054;
+            font-size: 13px;
+            border-bottom: 1px solid #edf0f4;
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+
+        .payment-table tbody tr:hover {
+            background: #f9fafb;
+        }
+
+        .payment-table th:first-child,
+        .payment-table td:first-child {
+            text-align: center;
+            width: 55px;
+        }
+
+        .payment-status {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .payment-status-paid {
+            color: #087443;
+            background: #dcfce7;
+        }
+
+        .payment-status-unpaid {
+            color: #b42318;
+            background: #fee4e2;
+        }
+
+        .payment-action {
+            border: 0;
+            border-radius: 7px;
+            padding: 9px 13px;
+            background: #244f91;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .payment-action:hover { background: #193d73; }
+
+        .payment-action-note {
+            color: #98a2b3;
+            font-size: 11px;
+        }
+
+        .payment-empty {
+            text-align: center;
+            padding: 38px 15px !important;
+            color: #98a2b3 !important;
+        }
+
+        @media (max-width: 700px) {
+            .payment-overview,
+            .payment-table-section {
+                padding: 17px;
+            }
+
+            .payment-legend {
+                flex-direction: column;
+                gap: 16px;
+            }
+        }
+
+    
+        .nav-report {
+            width: 100%;
+        }
+        .nav-report summary {
+            list-style: none;
+            cursor: pointer;
+            position: relative;
+            user-select: none;
+        }
+        .nav-report summary::-webkit-details-marker {
+            display: none;
+        }
+        .nav-report summary::after {
+            content: "?";
+            position: absolute;
+            right: 16px;
+        }
+        .nav-report[open] summary::after {
+            content: "?";
+        }
+        .nav-report-submenu {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding: 5px 0 8px 18px;
+        }
+        .nav-report-submenu a {
+            display: block;
+            padding: 9px 12px;
+            border-radius: 7px;
+            color: inherit;
+            text-decoration: none;
+            font-size: 13px;
+            opacity: .85;
+        }
+        .nav-report-submenu a:hover {
+            background: rgba(100, 116, 139, .12);
+            opacity: 1;
+        }
+
+    </style>
+</head>
+<body>
+<div class="admin-layout">
+
+    {% include "admin/partials/sidebar.html" %}
+
+    <main class="main-content">
+    <section class="page-header">
+        <div>
+            <h1>Pembayaran Cicilan</h1>
+            <p>Kelola pembayaran cicilan rumah karyawan.</p>
+        </div>
+    </section>
+
+    <section class="content-section">
+        <div class="payment-overview">
+            <h2>Ringkasan Pembayaran</h2>
+            <div class="payment-period">
+                Periode: {{ periode|date:"F Y" }}
+            </div>
+
+            <div class="payment-total">
+                Total Tagihan Ditampilkan:
+                <strong>{{ total_karyawan }}</strong>
+            </div>
+
+            <div class="payment-bar" role="img"
+                 aria-label="Grafik pembayaran lunas dan belum lunas">
+                <div class="payment-bar-paid"
+                     style="width: {{ persentase_lunas }}%;"></div>
+                <div class="payment-bar-unpaid"
+                     style="width: {{ persentase_belum_lunas }}%;"></div>
+            </div>
+
+            <div class="payment-legend">
+                <div class="payment-legend-item">
+                    <span class="payment-dot payment-dot-paid"></span>
+                    <div>
+                        <div class="payment-legend-label">Lunas</div>
+                        <div class="payment-legend-value">
+                            {{ jumlah_lunas }} ({{ persentase_lunas }}%)
+                        </div>
+                    </div>
+                </div>
+
+                <div class="payment-legend-item">
+                    <span class="payment-dot payment-dot-unpaid"></span>
+                    <div>
+                        <div class="payment-legend-label">Belum Lunas</div>
+                        <div class="payment-legend-value">
+                            {{ jumlah_belum_lunas }} ({{ persentase_belum_lunas }}%)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="payment-table-section">
+            <h2 class="payment-table-heading">
+                Daftar Pembayaran Karyawan
+            </h2>
+            <form method="get" class="employee-search">
+                <input
+                    type="search"
+                    name="q"
+                    value="{{ kata_kunci }}"
+                    placeholder="Cari ID karyawan atau nama pegawai..."
+                    aria-label="Cari ID karyawan atau nama pegawai"
+                >
+                <button type="submit">Cari</button>
+
+                {% if kata_kunci %}
+                    <a href="{% url 'pembayaran_admin' %}" class="reset-search">
+                        Reset
+                    </a>
+                {% endif %}
+            </form>
+
+            {% if kata_kunci %}
+                <p class="search-result">
+                    Hasil pencarian untuk "{{ kata_kunci }}":
+                    {{ daftar_pembayaran|length }} data ditemukan.
+                </p>
+            {% endif %}
+
+            <div class="payment-table-wrapper">
+                <table class="payment-table">
+                    <thead>
+                        <tr>
+                            <th>No.</th>
+                            <th>ID Karyawan</th>
+                            <th>Nama Pegawai</th>
+                            <th>Periode</th>
+                            <th>Tanggal Jatuh Tempo</th>
+                            <th>Total Cicilan</th>
+                            <th>Bagian Karyawan</th>
+                            <th>Subsidi Perusahaan</th>
+                            <th>Status</th>
+                            <th>Tanggal Pembayaran</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in daftar_pembayaran %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td>{{ item.pegawai.id_karyawan }}</td>
+                            <td>{{ item.pegawai.nama_lengkap }}</td>
+                            <td>{{ item.periode|date:"F Y" }}</td>
+                            <td>
+                                {% if item.tanggal_jatuh_tempo %}
+                                    {{ item.tanggal_jatuh_tempo|date:"d-m-Y" }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td>
+                                Rp {{ item.total_cicilan|floatformat:0|intcomma }}
+                            </td>
+                            <td>
+                                Rp {{ item.jumlah_bayar|floatformat:0|intcomma }}
+                            </td>
+                            <td>
+                                Rp {{ item.jumlah_subsidi_perusahaan|floatformat:0|intcomma }}
+                            </td>
+                            <td>
+                                {% if item.status == "LUNAS" %}
+                                    <span class="payment-status payment-status-paid">
+                                        Lunas
+                                    </span>
+                                {% elif item.status == "DIBATALKAN" %}
+                                    <span class="payment-status">
+                                        Dibatalkan
+                                    </span>
+                                {% else %}
+                                    <span class="payment-status payment-status-unpaid">
+                                        Belum Lunas
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if item.tanggal_pembayaran %}
+                                    {{ item.tanggal_pembayaran|date:"d-m-Y" }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if item.status == "BELUM_LUNAS" %}
+                                    <form method="post">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="aksi" value="tandai_lunas">
+                                        <input type="hidden" name="pembayaran_id" value="{{ item.pk }}">
+                                        <button type="submit"
+                                                class="payment-action"
+                                                onclick="return confirm('Tandai pembayaran karyawan ini sebagai lunas?')">
+                                            Tandai Lunas
+                                        </button>
+                                    </form>
+                                {% elif item.status == "DIBATALKAN" %}
+                                    <span class="payment-status">
+                                        Dibatalkan
+                                    </span>
+                                {% else %}
+                                    <span class="payment-status payment-status-paid">
+                                        Selesai
+                                    </span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="11" class="payment-empty">
+                                Belum ada tagihan cicilan pada periode ini maupun tunggakan sebelumnya.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</main>
+</div>
+<script>
+    const adminProfileButton = document.getElementById("adminProfileButton");
+    const adminProfileDropdown = document.getElementById("adminProfileDropdown");
+
+    if (adminProfileButton && adminProfileDropdown) {
+        adminProfileButton.addEventListener("click", function () {
+            const isOpen = adminProfileDropdown.classList.toggle("show");
+
+            adminProfileButton.setAttribute(
+                "aria-expanded",
+                isOpen ? "true" : "false"
+            );
+        });
+
+        document.addEventListener("click", function (event) {
+            if (
+                !adminProfileButton.contains(event.target) &&
+                !adminProfileDropdown.contains(event.target)
+            ) {
+                adminProfileDropdown.classList.remove("show");
+                adminProfileButton.setAttribute("aria-expanded", "false");
+            }
+        });
+
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape") {
+                adminProfileDropdown.classList.remove("show");
+                adminProfileButton.setAttribute("aria-expanded", "false");
+            }
+        });
+    }
+</script>
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

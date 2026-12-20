@@ -1,0 +1,767 @@
+﻿
+{% load static humanize %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Karyawan | Subsistem Perumahan PT ABC</title>
+    <link rel="stylesheet" href="{% static 'css/admin.css' %}">
+    <style>
+        .employee-search {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin: 20px 2mm 20px auto;
+            max-width: 520px;
+        }
+
+        .employee-search input {
+            flex: 1;
+            min-width: 0;
+            padding: 12px 15px;
+            border: 1px solid #dce2ea;
+            border-radius: 9px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .employee-search input:focus {
+            border-color: #4776c7;
+            box-shadow: 0 0 0 3px rgba(71, 118, 199, 0.12);
+        }
+
+        .employee-search button,
+        .reset-search {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 9px;
+            background: #244f91;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .reset-search {
+            background: #edf1f6;
+            color: #344054;
+        }
+
+        .search-result {
+            margin-left: 2mm;
+            color: #667085;
+            font-size: 13px;
+            margin-bottom: 14px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px !important;
+            color: #7b8493;
+        }
+
+        .salary {
+            white-space: nowrap;
+        }
+
+        .employee-table td,
+        .employee-table th {
+            white-space: nowrap;
+        }
+
+        .grade-pill {
+            display: inline-block;
+            padding: 5px 11px;
+            border-radius: 20px;
+            background: #eaf1ff;
+            color: #244f91;
+            font-size: 12px;
+            font-weight: 700;
+        }
+    
+        /* Perbaikan posisi sidebar dan profil ADMIN */
+        .sidebar {
+            height: 100vh;
+            height: 100dvh;
+            box-sizing: border-box;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        .sidebar-bottom {
+            flex-shrink: 0;
+            margin-top: auto;
+        }
+
+        .admin-profile-trigger {
+            width: 100%;
+            min-height: 58px;
+            flex-shrink: 0;
+        }
+
+        /* FIX FINAL SIDEBAR DATA KARYAWAN */
+        body .admin-layout aside.sidebar {
+            position: fixed !important;
+            top: 0 !important;
+            bottom: 0 !important;
+            left: 0 !important;
+            height: 100vh !important;
+            height: 100dvh !important;
+            box-sizing: border-box !important;
+            display: flex !important;
+            flex-direction: column !important;
+            overflow-y: auto !important;
+            overflow-x: hidden !important;
+            padding-bottom: 18px !important;
+        }
+
+        body .admin-layout aside.sidebar .sidebar-bottom {
+            position: relative !important;
+            flex-shrink: 0 !important;
+            margin-top: auto !important;
+            width: 100% !important;
+            box-sizing: border-box !important;
+        }
+
+        body .admin-layout aside.sidebar .admin-profile-trigger {
+            display: flex !important;
+            width: 100% !important;
+            min-height: 58px !important;
+            flex-shrink: 0 !important;
+            box-sizing: border-box !important;
+        }
+
+        .financing-form {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+            padding: 20px 2mm;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #344054;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px 14px;
+            border: 1px solid #dce2ea;
+            border-radius: 9px;
+            font-size: 14px;
+        }
+
+        .submit-button {
+            grid-column: 1 / -1;
+            justify-self: start;
+            padding: 12px 22px;
+            border: none;
+            border-radius: 9px;
+            background: #244f91;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .form-error {
+            color: #b42318;
+            font-size: 13px;
+        }
+
+        @media (max-width: 700px) {
+            .financing-form {
+                grid-template-columns: 1fr;
+            }
+        }
+        /* Toolbar pencarian dan filter data cicilan */
+        .cicilan-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            padding: 18px 20px;
+            border-bottom: 1px solid #edf0f4;
+        }
+
+        .toolbar-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            color: #344054;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .toolbar-period {
+            color: #87909f;
+            font-size: 12px;
+            font-weight: 400;
+        }
+
+        .toolbar-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-left: auto;
+        }
+
+        .search-control {
+            display: flex;
+            align-items: center;
+            width: min(360px, 55vw);
+            height: 42px;
+            overflow: hidden;
+            border: 1px solid #dce2ea;
+            border-radius: 9px;
+            background: #fff;
+        }
+
+        .search-control:focus-within {
+            border-color: #4776c7;
+            box-shadow: 0 0 0 3px rgba(71, 118, 199, .10);
+        }
+
+        .search-control input {
+            width: 100%;
+            min-width: 0;
+            height: 100%;
+            padding: 0 12px;
+            border: 0;
+            outline: none;
+            color: #344054;
+            font-size: 13px;
+            background: transparent;
+        }
+
+        .icon-control {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            flex: 0 0 42px;
+            border: 1px solid #dce2ea;
+            border-radius: 9px;
+            background: #fff;
+            color: #344054;
+            cursor: pointer;
+            transition: .2s ease;
+        }
+
+        .icon-control:hover {
+            background: #edf3ff;
+            border-color: #9db8e5;
+            color: #244f91;
+        }
+
+        .icon-control svg {
+            width: 19px;
+            height: 19px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .filter-control {
+            position: relative;
+        }
+
+        .filter-menu {
+            display: none;
+            position: absolute;
+            z-index: 20;
+            top: calc(100% + 9px);
+            right: 0;
+            width: 245px;
+            padding: 15px;
+            border: 1px solid #e3e8ef;
+            border-radius: 11px;
+            background: #fff;
+            box-shadow: 0 12px 30px rgba(16, 24, 40, .13);
+        }
+
+        .filter-menu.show {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .filter-menu label {
+            color: #344054;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .filter-menu select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #dce2ea;
+            border-radius: 7px;
+            background: #fff;
+            color: #344054;
+            font-size: 12px;
+        }
+
+        .filter-menu button {
+            padding: 9px;
+            border: 0;
+            border-radius: 7px;
+            background: #edf3ff;
+            color: #244f91;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .cicilan-table-container {
+            width: 100%;
+            overflow-x: auto;
+            border-radius: 0 0 10px 10px;
+        }
+
+        .cicilan-table {
+            width: 100%;
+            min-width: 1250px;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        .cicilan-table th {
+            padding: 14px 13px;
+            background: #f5f7fb;
+            color: #475467;
+            font-size: 11px;
+            font-weight: 700;
+            text-align: left;
+            white-space: nowrap;
+            border-bottom: 1px solid #e6eaf0;
+        }
+
+        .cicilan-table td {
+            padding: 14px 13px;
+            color: #475467;
+            font-size: 12px;
+            white-space: nowrap;
+            border-bottom: 1px solid #edf0f4;
+            vertical-align: middle;
+        }
+
+        .cicilan-table tbody tr:nth-child(even) {
+            background: #fafbfd;
+        }
+
+        .cicilan-table tbody tr:hover {
+            background: #f0f5ff;
+        }
+
+        .cicilan-table td:nth-child(6),
+        .cicilan-table td:nth-child(8),
+        .cicilan-table td:nth-child(9),
+        .cicilan-table td:nth-child(10) {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .status-cicilan {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .status-paid {
+            color: #167647;
+            background: #e8f7ef;
+        }
+
+        .status-due {
+            color: #b54708;
+            background: #fff2df;
+        }
+
+        .status-finished {
+            color: #475467;
+            background: #edf0f4;
+        }
+
+        .status-upcoming {
+            color: #2456a6;
+            background: #eaf1ff;
+        }
+
+        .cicilan-no-result {
+            display: none;
+            padding: 28px 15px;
+            color: #7b8493;
+            text-align: center;
+            font-size: 13px;
+        }
+
+        @media (max-width: 700px) {
+            .cicilan-toolbar {
+                align-items: stretch;
+                padding: 14px;
+            }
+
+            .toolbar-actions {
+                width: 100%;
+            }
+
+            .search-control {
+                width: 100%;
+                flex: 1;
+            }
+        }
+
+    
+        .nav-report {
+            width: 100%;
+        }
+        .nav-report summary {
+            list-style: none;
+            cursor: pointer;
+            position: relative;
+            user-select: none;
+        }
+        .nav-report summary::-webkit-details-marker {
+            display: none;
+        }
+        .nav-report summary::after {
+            content: "?";
+            position: absolute;
+            right: 16px;
+        }
+        .nav-report[open] summary::after {
+            content: "?";
+        }
+        .nav-report-submenu {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding: 5px 0 8px 18px;
+        }
+        .nav-report-submenu a {
+            display: block;
+            padding: 9px 12px;
+            border-radius: 7px;
+            color: inherit;
+            text-decoration: none;
+            font-size: 13px;
+            opacity: .85;
+        }
+        .nav-report-submenu a:hover {
+            background: rgba(100, 116, 139, .12);
+            opacity: 1;
+        }
+
+    </style>
+</head>
+<body>
+<div class="admin-layout">
+
+    {% include "admin/partials/sidebar.html" %}
+
+    <main class="main-content">
+
+    <header class="topbar">
+        <div>
+            <div class="breadcrumb">
+                Beranda /
+                <a href="{% url 'admin_dashboard' %}">Dashboard</a>
+                / <strong>Data Cicilan</strong>
+            </div>
+            <div class="topbar-title">Data Cicilan</div>
+        </div>
+        <div class="topbar-right">
+            <div class="date-chip">Pengelolaan Cicilan</div>
+        </div>
+    </header>
+
+    <section class="welcome">
+        <h1>Data Cicilan</h1>
+        <p>
+            Informasi kewajiban cicilan pembiayaan rumah seluruh pegawai
+            yang telah memperoleh fasilitas pembiayaan.
+        </p>
+    </section>
+
+    <section class="stats-grid">
+        <article class="stat-card">
+            <div class="stat-label">Total Data Cicilan</div>
+            <div class="stat-number">{{ total_cicilan }}</div>
+            <div class="stat-note">Pegawai dengan data pembiayaan</div>
+        </article>
+    </section>
+
+    <section class="panel">
+        <div class="panel-header">
+            <div>
+                <h2 class="panel-title">Daftar Cicilan Pegawai</h2>
+                <p class="panel-description">
+                    Rincian cicilan bulanan dan pembagian tanggungan
+                    karyawan serta perusahaan.
+                </p>
+            </div>
+        </div>
+
+
+        <div class="cicilan-toolbar">
+            <div class="toolbar-info">
+                <span id="jumlahDataCicilan">{{ total_cicilan }} data cicilan</span>
+                <span class="toolbar-period">Status tagihan bulan berjalan</span>
+            </div>
+
+            <div class="toolbar-actions">
+                <div class="search-control">
+                    <input
+                        type="search"
+                        id="cariCicilan"
+                        placeholder="Cari karyawan atau rumah..."
+                        aria-label="Cari data cicilan"
+                    >
+                    <button type="button" id="tombolCariCicilan"
+                        class="icon-control search-icon"
+                        aria-label="Cari" title="Cari">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7"></circle>
+                            <path d="m16 16 4 4"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="filter-control">
+                    <button type="button" id="tombolFilterCicilan"
+                        class="icon-control filter-icon"
+                        aria-label="Filter" title="Filter"
+                        aria-expanded="false">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M4 5h16l-6.5 7.5v5l-3 1.5v-6.5L4 5z"></path>
+                        </svg>
+                    </button>
+
+                    <div class="filter-menu" id="menuFilterCicilan">
+                        <label for="filterStatusCicilan">Status tagihan</label>
+                        <select id="filterStatusCicilan">
+                            <option value="SEMUA">Semua Status</option>
+                            <option value="JATUH_TEMPO">Jatuh Tempo / Belum Bayar</option>
+                            <option value="SUDAH_BAYAR">Sudah Bayar</option>
+                            <option value="SELESAI">Cicilan Selesai</option>
+                            <option value="BELUM_JATUH_TEMPO">Belum Jatuh Tempo</option>
+                        </select>
+                        <button type="button" id="resetFilterCicilan">
+                            Reset Filter
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-container cicilan-table-container">
+            <table class="data-table cicilan-table">
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>ID Karyawan</th>
+                        <th>Nama Pegawai</th>
+                        <th>Jenis Pembiayaan</th>
+                        <th>Rumah</th>
+                        <th>Total Pembiayaan</th>
+                        <th>Tenor</th>
+                        <th>Cicilan Bulanan</th>
+                        <th>Potongan 40%</th>
+                        <th>Subsidi 60%</th>
+                        <th>Progres</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in daftar_cicilan %}
+                    <tr
+                        data-search="{{ item.pegawai.id_karyawan }} {{ item.pegawai.nama_lengkap }} {{ item.jenis_pembiayaan }} {{ item.nama_rumah }}"
+                        data-status="{{ item.status_tagihan }}"
+                    >
+                        <td>{{ forloop.counter }}</td>
+                        <td>{{ item.pegawai.id_karyawan }}</td>
+                        <td>{{ item.pegawai.nama_lengkap }}</td>
+                        <td>{{ item.jenis_pembiayaan }}</td>
+                        <td>{{ item.nama_rumah }}</td>
+                        <td>Rp {{ item.total_pembiayaan|floatformat:2|intcomma }}</td>
+                        <td>{{ item.tenor_bulan }} bulan</td>
+                        <td>Rp {{ item.cicilan_bulanan|floatformat:2|intcomma }}</td>
+                        <td>Rp {{ item.potongan_karyawan|floatformat:2|intcomma }}</td>
+                        <td>Rp {{ item.subsidi_perusahaan|floatformat:2|intcomma }}</td>
+                        <td>{{ item.progres_cicilan }} / {{ item.tenor_bulan }}</td>
+                        <td>
+                            {% if item.status_tagihan == "SUDAH_BAYAR" %}
+                                <span class="status-cicilan status-paid">Sudah Bayar</span>
+                            {% elif item.status_tagihan == "JATUH_TEMPO" %}
+                                <span class="status-cicilan status-due">Jatuh Tempo</span>
+                            {% elif item.status_tagihan == "SELESAI" %}
+                                <span class="status-cicilan status-finished">Selesai</span>
+                            {% else %}
+                                <span class="status-cicilan status-upcoming">Belum Jatuh Tempo</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="12" class="empty-state">
+                            Belum ada data cicilan.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <div id="cicilanNoResult" class="cicilan-no-result">
+                Tidak ada data yang sesuai dengan pencarian atau filter.
+            </div>
+        </div>
+    </section>
+
+</main>
+</div>
+<script>
+    // Pencarian dan filter tabel cicilan.
+    (function () {
+        const inputCari = document.getElementById("cariCicilan");
+        const tombolCari = document.getElementById("tombolCariCicilan");
+        const tombolFilter = document.getElementById("tombolFilterCicilan");
+        const menuFilter = document.getElementById("menuFilterCicilan");
+        const filterStatus = document.getElementById("filterStatusCicilan");
+        const tombolReset = document.getElementById("resetFilterCicilan");
+        const tabel = document.querySelector(".cicilan-table");
+        const noResult = document.getElementById("cicilanNoResult");
+        const jumlahData = document.getElementById("jumlahDataCicilan");
+
+        if (!tabel) return;
+
+        const baris = Array.from(tabel.querySelectorAll("tbody tr[data-status]"));
+        const teksAwal = jumlahData.textContent;
+
+        function terapkanFilter() {
+            const kataKunci = inputCari.value.trim().toLocaleLowerCase("id");
+            const statusDipilih = filterStatus.value;
+            let jumlahTampil = 0;
+
+            baris.forEach(function (row) {
+                const teks = (row.dataset.search || "").toLocaleLowerCase("id");
+                const status = row.dataset.status;
+                const cocokCari = !kataKunci || teks.includes(kataKunci);
+                const cocokStatus =
+                    statusDipilih === "SEMUA" || status === statusDipilih;
+                const tampil = cocokCari && cocokStatus;
+
+                row.style.display = tampil ? "" : "none";
+
+                if (tampil) jumlahTampil++;
+            });
+
+            noResult.style.display = jumlahTampil === 0 ? "block" : "none";
+            jumlahData.textContent = jumlahTampil + " dari " + baris.length + " data";
+        }
+
+        tombolCari.addEventListener("click", terapkanFilter);
+        inputCari.addEventListener("input", terapkanFilter);
+        inputCari.addEventListener("keydown", function (event) {
+            if (event.key === "Enter") terapkanFilter();
+        });
+
+        tombolFilter.addEventListener("click", function (event) {
+            event.stopPropagation();
+            const terbuka = menuFilter.classList.toggle("show");
+            tombolFilter.setAttribute("aria-expanded", terbuka ? "true" : "false");
+        });
+
+        menuFilter.addEventListener("click", function (event) {
+            event.stopPropagation();
+        });
+
+        document.addEventListener("click", function () {
+            menuFilter.classList.remove("show");
+            tombolFilter.setAttribute("aria-expanded", "false");
+        });
+
+        filterStatus.addEventListener("change", terapkanFilter);
+
+        tombolReset.addEventListener("click", function () {
+            inputCari.value = "";
+            filterStatus.value = "SEMUA";
+            terapkanFilter();
+        });
+
+        terapkanFilter();
+    })();
+
+    const adminProfileButton = document.getElementById("adminProfileButton");
+    const adminProfileDropdown = document.getElementById("adminProfileDropdown");
+
+    adminProfileButton.addEventListener("click", function () {
+        const isOpen = adminProfileDropdown.classList.toggle("show");
+
+        adminProfileButton.setAttribute(
+            "aria-expanded",
+            isOpen ? "true" : "false"
+        );
+    });
+
+    document.addEventListener("click", function (event) {
+        if (
+            !adminProfileButton.contains(event.target) &&
+            !adminProfileDropdown.contains(event.target)
+        ) {
+            adminProfileDropdown.classList.remove("show");
+            adminProfileButton.setAttribute("aria-expanded", "false");
+        }
+    });
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+            adminProfileDropdown.classList.remove("show");
+            adminProfileButton.setAttribute("aria-expanded", "false");
+        }
+    });
+</script>
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

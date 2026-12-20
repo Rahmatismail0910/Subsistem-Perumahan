@@ -1,0 +1,294 @@
+﻿
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard ADMIN | Subsistem Perumahan PT ABC</title>
+    <link rel="stylesheet" href="{% static 'css/admin.css' %}">
+    <style>
+        .employee-search {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin: 20px 2mm 14px auto;
+            max-width: 520px;
+        }
+
+        .employee-search input {
+            flex: 1;
+            min-width: 0;
+            padding: 12px 15px;
+            border: 1px solid #dce2ea;
+            border-radius: 9px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .employee-search input:focus {
+            border-color: #4776c7;
+            box-shadow: 0 0 0 3px rgba(71, 118, 199, 0.12);
+        }
+
+        .employee-search button,
+        .reset-search {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 9px;
+            background: #244f91;
+            color: white;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .reset-search {
+            background: #edf1f6;
+            color: #344054;
+        }
+
+        .search-result {
+            margin: 0 0 14px 2mm;
+            color: #667085;
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            .employee-search {
+                max-width: 100%;
+            }
+        }
+    
+        .nav-report {
+            width: 100%;
+        }
+        .nav-report summary {
+            list-style: none;
+            cursor: pointer;
+            position: relative;
+            user-select: none;
+        }
+        .nav-report summary::-webkit-details-marker {
+            display: none;
+        }
+        .nav-report summary::after {
+            content: "?";
+            position: absolute;
+            right: 16px;
+        }
+        .nav-report[open] summary::after {
+            content: "?";
+        }
+        .nav-report-submenu {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding: 5px 0 8px 18px;
+        }
+        .nav-report-submenu a {
+            display: block;
+            padding: 9px 12px;
+            border-radius: 7px;
+            color: inherit;
+            text-decoration: none;
+            font-size: 13px;
+            opacity: .85;
+        }
+        .nav-report-submenu a:hover {
+            background: rgba(100, 116, 139, .12);
+            opacity: 1;
+        }
+
+    </style>
+</head>
+<body>
+<div class="admin-layout">
+
+
+{% include "admin/partials/sidebar.html" %}
+
+    <main class="main-content">
+    <header class="topbar">
+        <div>
+            <div class="breadcrumb">
+                Beranda /
+                <a href="{% url 'admin_dashboard' %}">Dashboard</a>
+                / <strong>Pembiayaan Rumah</strong>
+            </div>
+            <div class="topbar-title">Pembiayaan Rumah</div>
+        </div>
+        <div class="topbar-right">
+            <div class="date-chip">Pengelolaan Pembiayaan</div>
+        </div>
+    </header>
+
+    <section class="welcome">
+        <h1>Pembiayaan Rumah</h1>
+        <p>
+            Kelola pengajuan dan ketentuan pembiayaan rumah bagi karyawan
+            USER aktif yang memiliki masa kerja minimal 5 tahun.
+        </p>
+    </section>
+
+    <section class="stats-grid">
+        <article class="stat-card">
+            <div class="stat-top">
+                <div class="stat-label">Pegawai Memenuhi Syarat</div>
+            </div>
+            <div class="stat-number">{{ pegawai_eligible|length }}</div>
+            <div class="stat-note">Belum memiliki pembiayaan rumah</div>
+        </article>
+
+        <article class="stat-card">
+            <div class="stat-top">
+                <div class="stat-label">Total Pembiayaan</div>
+            </div>
+            <div class="stat-number">{{ daftar_pembiayaan|length }}</div>
+            <div class="stat-note">Seluruh catatan pembiayaan</div>
+        </article>
+    </section>
+
+    <section class="panel">
+        <div class="panel-header">
+            <div>
+                <h2 class="panel-title">Pengaturan Pembiayaan Baru</h2>
+                <p class="panel-description">
+                    Tentukan pegawai, harga rumah, uang muka, dan tenor
+                    pembiayaan.
+                </p>
+            </div>
+        </div>
+
+        <form method="post" class="financing-form">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="form-error">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                        <div class="form-error">{{ field.errors }}</div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+            <button type="submit" class="submit-button">
+                Simpan Pembiayaan
+            </button>
+        </form>
+    </section>
+
+    <section class="panel">
+        <div class="panel-header">
+            <div>
+                <h2 class="panel-title">Daftar Pembiayaan Rumah</h2>
+                <p class="panel-description">
+                    Data pembiayaan, cicilan, potongan karyawan, dan subsidi
+                    perusahaan.
+                </p>
+            </div>
+            <span class="count-label">
+                {{ daftar_pembiayaan|length }} Pembiayaan
+            </span>
+        </div>
+
+        <div class="table-wrap">
+            <table class="employee-table">
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>ID Karyawan</th>
+                        <th>Nama Karyawan</th>
+                        <th>Harga Rumah</th>
+                        <th>Uang Muka</th>
+                        <th>Total Pembiayaan</th>
+                        <th>Tenor</th>
+                        <th>Cicilan Bulanan</th>
+                        <th>Bagian Karyawan</th>
+                        <th>Bagian Perusahaan</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in daftar_pembiayaan %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>{{ item.pegawai.id_karyawan }}</td>
+                        <td>{{ item.pegawai.nama_lengkap }}</td>
+                        <td class="salary">Rp {{ item.harga_rumah|floatformat:0 }}</td>
+                        <td class="salary">Rp {{ item.uang_muka|floatformat:0 }}</td>
+                        <td class="salary">Rp {{ item.total_pembiayaan|floatformat:0 }}</td>
+                        <td>{{ item.tenor_bulan }} Bulan</td>
+                        <td class="salary">Rp {{ item.cicilan_bulanan|floatformat:0 }}</td>
+                        <td class="salary">Rp {{ item.potongan_karyawan|floatformat:0 }}</td>
+                        <td class="salary">Rp {{ item.subsidi_perusahaan|floatformat:0 }}</td>
+                        <td>
+                            <span class="grade-pill">
+                                {{ item.get_status_display }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="11" class="empty-state">
+                            Belum ada data pembiayaan rumah.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</div>
+
+<script>
+    const adminProfileButton = document.getElementById("adminProfileButton");
+    const adminProfileDropdown = document.getElementById("adminProfileDropdown");
+
+    adminProfileButton.addEventListener("click", function () {
+        const isOpen = adminProfileDropdown.classList.toggle("show");
+
+        adminProfileButton.setAttribute(
+            "aria-expanded",
+            isOpen ? "true" : "false"
+        );
+    });
+
+    document.addEventListener("click", function (event) {
+        if (
+            !adminProfileButton.contains(event.target) &&
+            !adminProfileDropdown.contains(event.target)
+        ) {
+            adminProfileDropdown.classList.remove("show");
+            adminProfileButton.setAttribute("aria-expanded", "false");
+        }
+    });
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+            adminProfileDropdown.classList.remove("show");
+            adminProfileButton.setAttribute("aria-expanded", "false");
+        }
+    });
+</script>
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+

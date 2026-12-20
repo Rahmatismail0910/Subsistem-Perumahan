@@ -1,0 +1,405 @@
+﻿
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Rumah | Subsistem Perumahan PT ABC</title>
+    <link rel="stylesheet" href="{% static 'css/admin.css' %}">
+    <style>
+        .employee-search {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin: 20px 2mm 14px auto;
+            max-width: 520px;
+        }
+
+        .employee-search input {
+            flex: 1;
+            min-width: 0;
+            padding: 12px 15px;
+            border: 1px solid #dce2ea;
+            border-radius: 9px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .employee-search input:focus {
+            border-color: #4776c7;
+            box-shadow: 0 0 0 3px rgba(71, 118, 199, 0.12);
+        }
+
+        .employee-search button,
+        .reset-search {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 9px;
+            background: #244f91;
+            color: white;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .reset-search {
+            background: #edf1f6;
+            color: #344054;
+        }
+
+        .search-result {
+            margin: 0 0 14px 2mm;
+            color: #667085;
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            .employee-search {
+                max-width: 100%;
+            }
+        }
+
+        .house-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .house-card {
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 3px 12px rgba(16, 24, 40, 0.05);
+        }
+
+        .house-card-image {
+            width: 100%;
+            height: 210px;
+            object-fit: cover;
+            display: block;
+            background: #f1f3f6;
+        }
+
+        .house-card-body {
+            padding: 18px;
+        }
+
+        .house-card-body h3 {
+            margin: 0 0 8px;
+            color: #1f2937;
+            font-size: 18px;
+        }
+
+        .house-card-type {
+            color: #667085;
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .house-card-price {
+            font-size: 18px;
+            font-weight: 700;
+            color: #244f91;
+            margin-bottom: 14px;
+        }
+
+        .house-status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .house-status.available {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .house-status.unavailable {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .house-card-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+            align-items: center;
+            margin-top: 12px;
+        }
+
+        .house-card-actions a,
+        .house-card-actions button {
+            border: 0;
+            border-radius: 8px;
+            padding: 9px 12px;
+            font-size: 13px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .house-detail-link {
+            background: #244f91;
+            color: white;
+        }
+
+        .house-edit-link {
+            background: #edf1f6;
+            color: #344054;
+        }
+
+        .house-card-actions button {
+            background: #fff0e0;
+            color: #9a5310;
+        }
+
+        .house-selected-info {
+            padding: 10px;
+            background: #f0f6ff;
+            border-radius: 8px;
+            color: #344054;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .house-empty {
+            grid-column: 1 / -1;
+            padding: 35px;
+            text-align: center;
+            background: white;
+            border: 1px dashed #cbd5e1;
+            border-radius: 12px;
+            color: #667085;
+        }
+
+        @media (max-width: 1000px) {
+            .house-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+            .house-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    
+        .nav-report {
+            width: 100%;
+        }
+        .nav-report summary {
+            list-style: none;
+            cursor: pointer;
+            position: relative;
+            user-select: none;
+        }
+        .nav-report summary::-webkit-details-marker {
+            display: none;
+        }
+        .nav-report summary::after {
+            content: "?";
+            position: absolute;
+            right: 16px;
+        }
+        .nav-report[open] summary::after {
+            content: "?";
+        }
+        .nav-report-submenu {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding: 5px 0 8px 18px;
+        }
+        .nav-report-submenu a {
+            display: block;
+            padding: 9px 12px;
+            border-radius: 7px;
+            color: inherit;
+            text-decoration: none;
+            font-size: 13px;
+            opacity: .85;
+        }
+        .nav-report-submenu a:hover {
+            background: rgba(100, 116, 139, .12);
+            opacity: 1;
+        }
+
+    </style>
+</head>
+<body>
+<div class="admin-layout">
+
+
+{% include "admin/partials/sidebar.html" %}
+
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <div class="breadcrumb">
+                    Beranda /
+                    <a href="{% url 'admin_dashboard' %}">Dashboard</a> /
+                    <a href="{% url 'kelola_rumah' %}">Daftar Perumahan</a> /
+                    <strong>Detail Rumah</strong>
+                </div>
+                <div class="topbar-title">Detail Rumah</div>
+            </div>
+            <div class="topbar-right">
+                <div class="date-chip">Informasi Rumah</div>
+            </div>
+        </header>
+
+        <section class="welcome">
+            <h1>{{ rumah.nama_rumah }}</h1>
+            <p>Informasi lengkap rumah beserta foto tampak depan dan galeri bagian dalam rumah.</p>
+        </section>
+
+        <section class="content-section" style="margin-top:24px;">
+            <div style="background:white;padding:24px;border-radius:14px;border:1px solid #e5e7eb;">
+                <h2 style="margin-top:0;">Foto Utama - Tampak Depan</h2>
+
+                {% if rumah.foto %}
+                    <img
+                        src="{{ rumah.foto.url }}"
+                        alt="Tampak depan {{ rumah.nama_rumah }}"
+                        style="width:100%;max-height:460px;object-fit:cover;border-radius:12px;"
+                    >
+                {% else %}
+                    <p>Foto utama belum tersedia.</p>
+                {% endif %}
+
+                <div style="margin-top:24px;">
+                    <h2>Informasi Rumah</h2>
+
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;">
+                        <div>
+                            <small>Nama Rumah</small>
+                            <h3>{{ rumah.nama_rumah }}</h3>
+                        </div>
+                        <div>
+                            <small>Tipe Rumah</small>
+                            <h3>{{ rumah.tipe_rumah }}</h3>
+                        </div>
+                        <div>
+                            <small>Harga Rumah</small>
+                            <h3 style="color:#244f91;">Rp {{ rumah.harga|floatformat:0 }}</h3>
+                        </div>
+                        <div>
+                            <small>Status</small>
+                            <h3>
+                                {% if rumah.pemilihan %}
+                                    Sudah dipilih
+                                {% elif rumah.tersedia %}
+                                    Tersedia
+                                {% else %}
+                                    Tidak tersedia
+                                {% endif %}
+                            </h3>
+                        </div>
+                    </div>
+
+                    {% if rumah.deskripsi %}
+                        <div style="margin-top:16px;">
+                            <h3>Deskripsi Rumah</h3>
+                            <p style="line-height:1.8;white-space:pre-line;">{{ rumah.deskripsi }}</p>
+                        </div>
+                    {% endif %}
+
+                    {% if rumah.pemilihan %}
+                        <div style="margin-top:18px;padding:16px;background:#f0f6ff;border-radius:10px;">
+                            <strong>Rumah sudah dipilih oleh:</strong>
+                            <p style="margin-bottom:0;">
+                                {{ rumah.pemilihan.pegawai.nama_lengkap }}
+                                (ID Karyawan: {{ rumah.pemilihan.pegawai.id_karyawan }})
+                            </p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </section>
+
+        <section class="content-section" style="margin-top:24px;">
+            <div class="section-heading">
+                <h2>Galeri Foto Rumah</h2>
+                <p>Foto tambahan bagian dalam rumah, kamar tidur, ruang keluarga, dapur, dan bagian lainnya.</p>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;">
+                {% for foto in rumah.foto_galeri.all %}
+                    <div style="background:white;padding:10px;border:1px solid #e5e7eb;border-radius:12px;">
+                        <img
+                            src="{{ foto.foto.url }}"
+                            alt="{{ foto.keterangan|default:rumah.nama_rumah }}"
+                            style="width:100%;height:210px;object-fit:cover;border-radius:8px;"
+                        >
+                        {% if foto.keterangan %}
+                            <p style="margin:10px 4px 4px;">{{ foto.keterangan }}</p>
+                        {% endif %}
+                    </div>
+                {% empty %}
+                    <div style="padding:24px;background:white;border:1px dashed #cbd5e1;border-radius:12px;">
+                        Belum ada foto tambahan untuk rumah ini.
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section style="margin-top:24px;">
+            <a href="{% url 'kelola_rumah' %}" class="submit-button" style="display:inline-block;text-decoration:none;">
+                Kembali ke Daftar Perumahan
+            </a>
+        </section>
+    </main>
+</div>
+
+<script>
+    const adminProfileButton = document.getElementById("adminProfileButton");
+    const adminProfileDropdown = document.getElementById("adminProfileDropdown");
+
+    adminProfileButton.addEventListener("click", function () {
+        const isOpen = adminProfileDropdown.classList.toggle("show");
+
+        adminProfileButton.setAttribute(
+            "aria-expanded",
+            isOpen ? "true" : "false"
+        );
+    });
+
+    document.addEventListener("click", function (event) {
+        if (
+            !adminProfileButton.contains(event.target) &&
+            !adminProfileDropdown.contains(event.target)
+        ) {
+            adminProfileDropdown.classList.remove("show");
+            adminProfileButton.setAttribute("aria-expanded", "false");
+        }
+    });
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+            adminProfileDropdown.classList.remove("show");
+            adminProfileButton.setAttribute("aria-expanded", "false");
+        }
+    });
+</script>
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

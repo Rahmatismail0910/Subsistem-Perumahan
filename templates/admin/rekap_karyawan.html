@@ -1,0 +1,259 @@
+{% load static i18n %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rekap Karyawan</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6fa;
+            color: #263244;
+        }
+        .page {
+            max-width: 1250px;
+            margin: 0 auto;
+            padding: 32px 24px;
+        }
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        h1 { margin: 0 0 8px; font-size: 27px; }
+        .subtitle { color: #718096; margin: 0; }
+        .back {
+            display: inline-block;
+            padding: 10px 14px;
+            background: white;
+            border: 1px solid #dce2eb;
+            border-radius: 8px;
+            text-decoration: none;
+            color: #2563eb;
+            font-weight: 600;
+        }
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .card {
+            background: white;
+            border: 1px solid #e5eaf0;
+            border-radius: 12px;
+            padding: 20px;
+        }
+        .card span {
+            display: block;
+            color: #718096;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+        .card strong { font-size: 27px; }
+        .panel {
+            background: white;
+            border: 1px solid #e5eaf0;
+            border-radius: 12px;
+            padding: 22px;
+        }
+        .filters {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        input, select {
+            min-height: 42px;
+            padding: 9px 12px;
+            border: 1px solid #d7dee8;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        input { flex: 1; min-width: 220px; }
+        button {
+            border: 0;
+            border-radius: 8px;
+            padding: 10px 20px;
+            background: #2457a7;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .reset {
+            display: inline-flex;
+            align-items: center;
+            color: #52657d;
+            text-decoration: none;
+            padding: 10px;
+        }
+        .table-wrap { overflow-x: auto; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 760px;
+        }
+        th, td {
+            padding: 14px 12px;
+            border-bottom: 1px solid #edf0f4;
+            text-align: left;
+            font-size: 14px;
+        }
+        th {
+            background: #f7f9fc;
+            color: #52657d;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: .3px;
+        }
+        .status {
+            display: inline-block;
+            border-radius: 20px;
+            padding: 6px 10px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .ada { background: rgba(22,163,74,.10); color: #15803d; }
+        .belum { background: rgba(220,38,38,.09); color: #b91c1c; }
+        .detail {
+            color: #2457a7;
+            text-decoration: none;
+            font-weight: 700;
+        }
+        .empty {
+            text-align: center;
+            color: #718096;
+            padding: 30px;
+        }
+        @media(max-width:700px) {
+            .summary { grid-template-columns: 1fr; }
+            .page { padding: 22px 14px; }
+            .topbar { align-items: flex-start; flex-direction: column; }
+        }
+    </style>
+    <link rel="stylesheet" href="{% static "css/admin.css" %}">
+</head>
+<body>
+<div class="admin-layout">
+    {% include "admin/partials/sidebar.html" %}
+    <main class="main-content">
+
+<div class="page">
+    <div class="topbar">
+        <div>
+            <h1>Rekap Karyawan</h1>
+            <p class="subtitle">Ringkasan data karyawan dan pembiayaan perumahan</p>
+        </div>
+        <a class="back" href="{% url 'admin_dashboard' %}">Kembali ke Dashboard</a>
+    </div>
+
+    <div class="summary">
+        <div class="card">
+            <span>Total Karyawan</span>
+            <strong>{{ total_karyawan }}</strong>
+        </div>
+        <div class="card">
+            <span>Memiliki Pembiayaan</span>
+            <strong>{{ total_memiliki_pembiayaan }}</strong>
+        </div>
+        <div class="card">
+            <span>Belum Memiliki Pembiayaan</span>
+            <strong>{{ total_belum_memiliki_pembiayaan }}</strong>
+        </div>
+    </div>
+
+    <div class="panel">
+        <form method="get" class="filters">
+            <input
+                type="text"
+                name="q"
+                value="{{ kata_kunci }}"
+                placeholder="Cari ID karyawan atau nama..."
+            >
+            <select name="pembiayaan">
+                <option value="">Semua Karyawan</option>
+                <option value="ADA" {% if filter_pembiayaan == "ADA" %}selected{% endif %}>
+                    Memiliki Pembiayaan
+                </option>
+                <option value="BELUM" {% if filter_pembiayaan == "BELUM" %}selected{% endif %}>
+                    Belum Memiliki Pembiayaan
+                </option>
+            </select>
+            <button type="submit">Terapkan</button>
+            <a class="reset" href="{% url 'rekap_karyawan' %}">Reset</a>
+        </form>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>ID Karyawan</th>
+                        <th>Nama Karyawan</th>
+                        <th>Golongan</th>
+                        <th>Gaji</th>
+                        <th>Status Karyawan</th>
+                        <th>Status Pembiayaan</th>
+                        <th>Cicilan Lunas</th>
+                        <th>Sisa Cicilan</th>
+                        <th>Kontribusi Karyawan</th>
+                        <th>Subsidi Perusahaan</th>
+                        <th>Total Dibayar</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in daftar_rekap %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>{{ item.pegawai.id_karyawan }}</td>
+                        <td>{{ item.pegawai.nama_lengkap }}</td>
+                        <td>{{ item.pegawai.golongan }}</td>
+                        <td>{% language "id" %}Rp {{ item.pegawai.gaji|floatformat:"0g" }}{% endlanguage %}</td>
+                        <td>
+                            {% if item.pegawai.status_aktif %}
+                                <span class="status ada">Aktif</span>
+                            {% else %}
+                                <span class="status belum">Tidak Aktif</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if item.pembiayaan %}
+                                <span class="status ada">Memiliki Pembiayaan</span>
+                            {% else %}
+                                <span class="status belum">Belum Memiliki</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ item.jumlah_lunas }}</td>
+                        <td>{{ item.sisa_cicilan }}</td>
+                        <td>{% language "id" %}Rp {{ item.total_dibayar_karyawan|floatformat:"0g" }}{% endlanguage %}</td>
+                        <td>{% language "id" %}Rp {{ item.total_dibayar_perusahaan|floatformat:"0g" }}{% endlanguage %}</td>
+                        <td>{% language "id" %}Rp {{ item.total_dibayar|floatformat:"0g" }}{% endlanguage %}</td>
+                        <td>
+                            <a class="detail"
+                               href="{% url 'detail_rekap_karyawan' item.pegawai.id %}">
+                                Lihat Detail &rarr;
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="13" class="empty">
+                            Tidak ada data karyawan yang sesuai.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+    </main>
+</div>
+</body>
+</html>

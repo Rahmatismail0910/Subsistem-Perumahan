@@ -833,3 +833,81 @@ a {
 .dropdown-logout:hover {
     background: #fce3de;
 }
+
+/* NAV REPORT SUBMENU - DISELARASKAN DENGAN DASHBOARD */
+.sidebar .nav-report {
+    width: 100% !important;
+}
+
+.sidebar .nav-report > summary {
+    display: flex !important;
+    align-items: center !important;
+    position: relative !important;
+    width: 100% !important;
+    list-style: none !important;
+    cursor: pointer !important;
+    user-select: none !important;
+    padding-right: 36px !important;
+}
+
+.sidebar .nav-report > summary::-webkit-details-marker {
+    display: none !important;
+}
+
+.sidebar .nav-report > summary::after {
+    content: "\25BC" !important;
+    position: absolute !important;
+    right: 16px !important;
+    font-size: 12px !important;
+    line-height: 1 !important;
+}
+
+.sidebar .nav-report[open] > summary::after {
+    content: "\25B2" !important;
+}
+
+.sidebar .nav-report-submenu {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px !important;
+    margin: 5px 8px 8px !important;
+    padding: 8px !important;
+    border: 0 !important;
+    border-radius: 9px !important;
+    background: #d9f99d !important;
+}
+
+.sidebar .nav-report-submenu a {
+    display: block !important;
+    width: 100% !important;
+    padding: 9px 12px !important;
+    border-radius: 7px !important;
+    color: #365314 !important;
+    text-decoration: none !important;
+    font-size: 13px !important;
+    font-weight: 400 !important;
+    line-height: 1.4 !important;
+    opacity: 1 !important;
+    box-shadow: none !important;
+    transition: background .2s ease !important;
+}
+
+.sidebar .nav-report-submenu a:hover {
+    background: #bef264 !important;
+    color: #365314 !important;
+}
+
+.sidebar .nav-report-submenu a.active {
+    background: #bef264 !important;
+    color: #365314 !important;
+    font-weight: 700 !important;
+}
+
+/* FIX TOGGLE HISTORY DAN REKAPITULASI */
+.sidebar .nav-report:not([open]) > .nav-report-submenu {
+    display: none !important;
+}
+
+.sidebar .nav-report[open] > .nav-report-submenu {
+    display: flex !important;
+}

@@ -1,0 +1,730 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard ADMIN | Subsistem Perumahan PT ABC</title>
+    <link rel="stylesheet" href="{% static 'css/admin.css' %}">
+    <style>
+        .employee-search {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin: 20px 2mm 14px auto;
+            max-width: 520px;
+        }
+
+        .employee-search input {
+            flex: 1;
+            min-width: 0;
+            padding: 12px 15px;
+            border: 1px solid #dce2ea;
+            border-radius: 9px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .employee-search input:focus {
+            border-color: #4776c7;
+            box-shadow: 0 0 0 3px rgba(71, 118, 199, 0.12);
+        }
+
+        .employee-search button,
+        .reset-search {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 9px;
+            background: #244f91;
+            color: white;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .reset-search {
+            background: #edf1f6;
+            color: #344054;
+        }
+
+        .search-result {
+            margin: 0 0 14px 2mm;
+            color: #667085;
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            .employee-search {
+                max-width: 100%;
+            }
+        }
+
+        .house-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .house-card {
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 3px 12px rgba(16, 24, 40, 0.05);
+        }
+
+        .house-card-image {
+            width: 100%;
+            height: 210px;
+            object-fit: cover;
+            display: block;
+            background: #f1f3f6;
+        }
+
+        .house-card-body {
+            padding: 18px;
+        }
+
+        .house-card-body h3 {
+            margin: 0 0 8px;
+            color: #1f2937;
+            font-size: 18px;
+        }
+
+        .house-card-type {
+            color: #667085;
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .house-card-price {
+            font-size: 18px;
+            font-weight: 700;
+            color: #244f91;
+            margin-bottom: 14px;
+        }
+
+        .house-status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .house-status.available {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .house-status.unavailable {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .house-card-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+            align-items: center;
+            margin-top: 12px;
+        }
+
+        .house-card-actions a,
+        .house-card-actions button {
+            border: 0;
+            border-radius: 8px;
+            padding: 9px 12px;
+            font-size: 13px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .house-detail-link {
+            background: #244f91;
+            color: white;
+        }
+
+        .house-edit-link {
+            background: #edf1f6;
+            color: #344054;
+        }
+
+        .house-card-actions button {
+            background: #fff0e0;
+            color: #9a5310;
+        }
+
+        .house-selected-info {
+            padding: 10px;
+            background: #f0f6ff;
+            border-radius: 8px;
+            color: #344054;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .house-empty {
+            grid-column: 1 / -1;
+            padding: 35px;
+            text-align: center;
+            background: white;
+            border: 1px dashed #cbd5e1;
+            border-radius: 12px;
+            color: #667085;
+        }
+
+        @media (max-width: 1000px) {
+            .house-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+            .house-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    
+        /* Kartu pemeriksaan pengajuan rumah */
+        .application-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .application-card {
+            min-width: 0;
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 3px 12px rgba(16, 24, 40, 0.05);
+        }
+
+        .application-card-header {
+            padding: 18px 18px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .application-card-content {
+            padding: 0 18px 18px;
+        }
+
+        .application-card-image {
+            width: 100%;
+            height: 190px;
+            object-fit: cover;
+            display: block;
+            border-radius: 9px;
+            background: #f1f3f6;
+        }
+
+        .application-card-details {
+            margin-top: 14px;
+            font-size: 13px;
+            line-height: 1.8;
+            color: #334155;
+            overflow-wrap: anywhere;
+        }
+
+        .application-card-description {
+            margin-top: 12px;
+            padding: 0 18px 18px;
+            font-size: 13px;
+            line-height: 1.7;
+            overflow-wrap: anywhere;
+        }
+
+        @media (max-width: 1000px) {
+            .application-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+            .application-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .show-more-hidden {
+            display: none !important;
+        }
+
+        .show-more-container {
+            display: flex;
+            justify-content: center;
+            margin: 24px 0 8px;
+        }
+
+        .show-more-button {
+            border: 0;
+            background: transparent;
+            color: #244f91;
+            font-size: 15px;
+            font-weight: 700;
+            padding: 10px 18px;
+            cursor: pointer;
+            border-radius: 8px;
+        }
+
+        .show-more-button:hover {
+            background: #eff6ff;
+        }
+        .nav-report {
+            width: 100%;
+        }
+        .nav-report summary {
+            list-style: none;
+            cursor: pointer;
+            position: relative;
+            user-select: none;
+        }
+        .nav-report summary::-webkit-details-marker {
+            display: none;
+        }
+        .nav-report summary::after {
+            content: "?";
+            position: absolute;
+            right: 16px;
+        }
+        .nav-report[open] summary::after {
+            content: "?";
+        }
+        .nav-report-submenu {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding: 5px 0 8px 18px;
+        }
+        .nav-report-submenu a {
+            display: block;
+            padding: 9px 12px;
+            border-radius: 7px;
+            color: inherit;
+            text-decoration: none;
+            font-size: 13px;
+            opacity: .85;
+        }
+        .nav-report-submenu a:hover {
+            background: rgba(100, 116, 139, .12);
+            opacity: 1;
+        }
+
+    </style>
+</head>
+<body>
+<div class="admin-layout">
+
+
+{% include "admin/partials/sidebar.html" %}
+
+    <main class="main-content">
+    <header class="topbar">
+        <div>
+            <div class="breadcrumb">
+                Beranda / <a href="{% url 'admin_dashboard' %}">Dashboard</a>
+                / <strong>Katalog Rumah</strong>
+            </div>
+            <div class="topbar-title">Katalog Rumah</div>
+        </div>
+        <div class="topbar-right">
+            <div class="date-chip">Pengelolaan Rumah</div>
+        </div>
+    </header>
+
+    <section class="welcome">
+        <h1>Kelola Katalog Rumah</h1>
+        <p>Tambahkan dan kelola daftar rumah yang dapat dipilih oleh karyawan yang memenuhi persyaratan.</p>
+    </section>
+
+    <section class="stats-grid">
+        <article class="stat-card">
+            <div class="stat-label">Total Rumah</div>
+            <div class="stat-number">{{ total_rumah }}</div>
+        </article>
+        <article class="stat-card">
+            <div class="stat-label">Rumah Tersedia</div>
+            <div class="stat-number">{{ total_tersedia }}</div>
+        </article>
+    </section>
+
+    <section class="content-section" style="margin-top:24px;">
+        <div class="section-heading">
+            <h2>{% if rumah_diedit %}Edit Data Rumah{% else %}Tambah Rumah{% endif %}</h2>
+            <p>Lengkapi informasi rumah pada formulir berikut.</p>
+        </div>
+
+        <form method="post" enctype="multipart/form-data"
+              style="background:white;padding:24px;border-radius:12px;border:1px solid #e5e7eb;">
+            {% csrf_token %}
+            {% if rumah_diedit %}
+                <input type="hidden" name="rumah_id" value="{{ rumah_diedit.pk }}">
+            {% endif %}
+
+            {% for field in form %}
+                <div class="form-group" style="margin-bottom:18px;">
+                    <label for="{{ field.id_for_label }}" style="display:block;font-weight:600;margin-bottom:7px;">
+                        {{ field.label }}
+                    </label>
+                    {{ field }}
+                    {% if field.help_text %}
+                        <small>{{ field.help_text }}</small>
+                    {% endif %}
+                    {% for error in field.errors %}
+                        <div style="color:#dc2626;margin-top:5px;">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+
+            {% if form.non_field_errors %}
+                <div style="color:#dc2626;margin-bottom:12px;">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <button type="submit" class="submit-button">
+                {% if rumah_diedit %}Simpan Perubahan{% else %}Tambah Rumah{% endif %}
+            </button>
+            {% if rumah_diedit %}
+                <a href="{% url 'kelola_rumah' %}" style="margin-left:12px;">Batal</a>
+            {% endif %}
+        </form>
+    </section>
+
+    <section class="content-section" style="margin-top:30px;">
+        <div class="section-heading">
+            <h2>Pemeriksaan Pengajuan Rumah</h2>
+            <p>Periksa informasi rumah yang diajukan karyawan sebelum memasukkannya ke katalog.</p>
+        </div>
+
+        <form method="get" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0;">
+            <input type="hidden" name="filter_rumah" value="{{ filter_rumah }}">
+            <label for="filterPengajuan" style="font-weight:600;color:#334155;">Filter Status Pengajuan:</label>
+            <select id="filterPengajuan" name="filter_pengajuan" style="min-width:190px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;">
+                <option value="SEMUA" {% if filter_pengajuan == "SEMUA" %}selected{% endif %}>Semua Pengajuan</option>
+                <option value="DISETUJUI" {% if filter_pengajuan == "DISETUJUI" %}selected{% endif %}>Disetujui</option>
+                <option value="DITOLAK" {% if filter_pengajuan == "DITOLAK" %}selected{% endif %}>Ditolak</option>
+                <option value="DITINJAU" {% if filter_pengajuan == "DITINJAU" %}selected{% endif %}>Ditinjau</option>
+            </select>
+        </form>
+
+        <div class="application-grid">
+            {% for pengajuan in daftar_pengajuan %}
+                <article class="application-card{% if forloop.counter > 3 %} show-more-hidden{% endif %}">
+                    <div class="application-card-header">
+                        <div>
+                            <h3 style="margin:0 0 6px;">{{ pengajuan.nama_rumah }}</h3>
+                            <div style="color:#64748b;font-size:13px;">
+                                Pengaju: {{ pengajuan.pegawai.nama_lengkap }}
+                                ? ID: {{ pengajuan.pegawai.id_karyawan }}
+                            </div>
+                        </div>
+
+                        <span style="display:inline-block;padding:6px 12px;border-radius:20px;background:#f1f5f9;color:#334155;font-size:12px;font-weight:700;">
+                            {{ pengajuan.get_status_display }}
+                        </span>
+                    </div>
+
+                    <div class="application-card-content">
+                        <div>
+                            {% if pengajuan.foto %}
+                                <a href="{{ pengajuan.foto.url }}" target="_blank" rel="noopener">
+                                    <img src="{{ pengajuan.foto.url }}" alt="Foto {{ pengajuan.nama_rumah }}" class="application-card-image">
+                                </a>
+                            {% else %}
+                                <div class="application-card-image" style="display:flex;align-items:center;justify-content:center;color:#64748b;">
+                                    Foto tidak tersedia
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="application-card-details">
+                            <p><strong>Tipe:</strong> {{ pengajuan.tipe_rumah }}</p>
+                            <p><strong>Harga:</strong> Rp {{ pengajuan.harga|floatformat:0 }}</p>
+                            <p><strong>Pemilik:</strong> {{ pengajuan.nama_pemilik }}</p>
+                            <p><strong>Telepon pemilik:</strong> {{ pengajuan.telepon_pemilik }}</p>
+                            <p><strong>Alamat:</strong> {{ pengajuan.alamat }}</p>
+                            <p><strong>Luas tanah:</strong> {{ pengajuan.luas_tanah|default:"-" }} m?</p>
+                            <p><strong>Luas bangunan:</strong> {{ pengajuan.luas_bangunan|default:"-" }} m?</p>
+                            <p><strong>Kamar tidur:</strong> {{ pengajuan.jumlah_kamar_tidur }}</p>
+                            <p><strong>Kamar mandi:</strong> {{ pengajuan.jumlah_kamar_mandi }}</p>
+                            <p><strong>Tanggal pengajuan:</strong> {{ pengajuan.tanggal_diajukan|date:"d-m-Y H:i" }}</p>
+                        </div>
+                    </div>
+
+                    <div class="application-card-description">
+                        <p><strong>Deskripsi:</strong><br>{{ pengajuan.deskripsi|default:"-"|linebreaksbr }}</p>
+                        <p><strong>Fasilitas:</strong><br>{{ pengajuan.fasilitas|default:"-"|linebreaksbr }}</p>
+                        {% if pengajuan.catatan_admin %}
+                            <p style="color:#b45309;"><strong>Catatan ADMIN:</strong><br>{{ pengajuan.catatan_admin|linebreaksbr }}</p>
+                        {% endif %}
+                    </div>
+
+                    {% if pengajuan.status == "MENUNGGU" or pengajuan.status == "DITINJAU" %}
+                        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;padding-top:16px;border-top:1px solid #e5e7eb;">
+                            {% if pengajuan.status == "MENUNGGU" %}
+                                <form method="post">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="aksi" value="tinjau_pengajuan">
+                                    <input type="hidden" name="pengajuan_id" value="{{ pengajuan.pk }}">
+                                    <button type="submit" style="padding:9px 14px;border:0;border-radius:7px;background:#2563eb;color:white;cursor:pointer;">
+                                        Mulai Tinjau
+                                    </button>
+                                </form>
+                            {% endif %}
+
+                            <form method="post" onsubmit="return confirm('Setujui pengajuan rumah ini dan masukkan rumah ke katalog?');">
+                                {% csrf_token %}
+                                <input type="hidden" name="aksi" value="setujui_pengajuan">
+                                <input type="hidden" name="pengajuan_id" value="{{ pengajuan.pk }}">
+                                <button type="submit" style="padding:9px 14px;border:0;border-radius:7px;background:#15803d;color:white;cursor:pointer;">
+                                    Setujui Pengajuan
+                                </button>
+                            </form>
+
+                            <form method="post" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;" onsubmit="return confirm('Tolak pengajuan rumah ini?');">
+                                {% csrf_token %}
+                                <input type="hidden" name="aksi" value="tolak_pengajuan">
+                                <input type="hidden" name="pengajuan_id" value="{{ pengajuan.pk }}">
+                                <input type="text" name="catatan_admin" required maxlength="1000" placeholder="Alasan penolakan wajib diisi" style="min-width:230px;padding:9px;border:1px solid #cbd5e1;border-radius:7px;">
+                                <button type="submit" style="padding:9px 14px;border:0;border-radius:7px;background:#dc2626;color:white;cursor:pointer;">
+                                    Tolak Pengajuan
+                                </button>
+                            </form>
+                        </div>
+                    {% elif pengajuan.status == "DISETUJUI" %}
+                        <p style="margin-top:16px;color:#15803d;font-weight:600;">
+                            Pengajuan telah disetujui dan rumah telah dimasukkan ke katalog.
+                        </p>
+                    {% elif pengajuan.status == "DITOLAK" %}
+                        <p style="margin-top:16px;color:#b91c1c;font-weight:600;">
+                            Pengajuan telah ditolak.
+                        </p>
+                    {% endif %}
+                </article>
+            {% empty %}
+                <div style="padding:24px;text-align:center;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;color:#64748b;">
+                    Belum ada pengajuan rumah dari karyawan.
+                </div>
+            {% endfor %}
+        </div>
+        <div class="show-more-container">
+            <button type="button"
+                    class="show-more-button"
+                    data-show-more="application-grid"
+                    data-expanded-label="Sembunyikan Pengajuan"
+                    data-collapsed-label="Lihat Semua Pengajuan">
+                Lihat Semua Pengajuan
+            </button>
+        </div>
+    </section>
+
+    <section class="content-section" style="margin-top:30px;">
+        <div class="section-heading">
+            <h2>Daftar Katalog Rumah</h2>
+            <p>Pilih Lihat Detail untuk melihat foto depan dan galeri setiap rumah.</p>
+        </div>
+
+        <form method="get" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0;">
+            <input type="hidden" name="filter_pengajuan" value="{{ filter_pengajuan }}">
+            <label for="filterRumah" style="font-weight:600;color:#334155;">Filter Sumber Rumah:</label>
+            <select id="filterRumah" name="filter_rumah" style="min-width:190px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;">
+                <option value="SEMUA" {% if filter_rumah == "SEMUA" %}selected{% endif %}>Semua Rumah</option>
+                <option value="ADMIN" {% if filter_rumah == "ADMIN" %}selected{% endif %}>Ditawarkan Admin</option>
+            </select>
+        </form>
+
+        <div class="house-grid">
+            {% for rumah in daftar_rumah %}
+                <article class="house-card{% if forloop.counter > 3 %} show-more-hidden{% endif %}">
+                    {% if rumah.foto %}
+                        <img
+                            src="{{ rumah.foto.url }}"
+                            alt="Tampak depan {{ rumah.nama_rumah }}"
+                            class="house-card-image"
+                        >
+                    {% else %}
+                        <div class="house-card-image" style="display:flex;align-items:center;justify-content:center;color:#667085;">
+                            Foto depan belum tersedia
+                        </div>
+                    {% endif %}
+
+                    <div class="house-card-body">
+                        <h3>{{ rumah.nama_rumah }}</h3>
+                        <div class="house-card-type">Tipe {{ rumah.tipe_rumah }}</div>
+
+                        <div class="house-card-price">
+                            Rp {{ rumah.harga|floatformat:0 }}
+                        </div>
+
+                        {% if rumah.pemilihan %}
+                            <span class="house-status unavailable">Sudah dipilih</span>
+                            <div class="house-selected-info">
+                                <strong>Sudah dipilih oleh:</strong><br>
+                                {{ rumah.pemilihan.pegawai.nama_lengkap }}<br>
+                                ID Karyawan: {{ rumah.pemilihan.pegawai.id_karyawan }}
+                            </div>
+                        {% elif rumah.tersedia %}
+                            <span class="house-status available">Tersedia</span>
+                        {% else %}
+                            <span class="house-status unavailable">Tidak tersedia</span>
+                        {% endif %}
+
+                        <div class="house-card-actions">
+                            <a
+                                href="{% url 'detail_rumah_admin' rumah.pk %}"
+                                class="house-detail-link"
+                            >
+                                Lihat Detail
+                            </a>
+
+                            {% if not rumah.pemilihan %}
+                                <a
+                                    href="{% url 'kelola_rumah' %}?rumah_id={{ rumah.pk }}"
+                                    class="house-edit-link"
+                                >
+                                    Edit
+                                </a>
+
+                                <form method="post" style="display:inline;">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="aksi" value="ubah_status">
+                                    <input type="hidden" name="rumah_id" value="{{ rumah.pk }}">
+                                    <button type="submit">
+                                        {% if rumah.tersedia %}Nonaktifkan{% else %}Aktifkan{% endif %}
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                </article>
+            {% empty %}
+                <div class="house-empty">
+                    Belum ada rumah dalam katalog. Silakan tambahkan rumah melalui formulir di atas.
+                </div>
+            {% endfor %}
+        </div>
+        <div class="show-more-container">
+            <button type="button"
+                    class="show-more-button"
+                    data-show-more="house-grid"
+                    data-expanded-label="Sembunyikan Rumah"
+                    data-collapsed-label="Lihat Semua Rumah">
+                Lihat Semua Rumah
+            </button>
+        </div>
+    </section>
+</main>
+</div>
+
+<script>
+    // Simpan posisi scroll sebelum filter dikirim.
+    document.querySelectorAll(
+        'select[name="filter_pengajuan"], select[name="filter_rumah"]'
+    ).forEach(function (select) {
+        select.addEventListener("change", function () {
+            sessionStorage.setItem(
+                "kelolaRumahScrollY",
+                String(window.scrollY)
+            );
+            this.form.submit();
+        });
+    });
+
+    // Kembalikan posisi scroll setelah hasil filter dimuat.
+    const savedScrollY = sessionStorage.getItem("kelolaRumahScrollY");
+
+    if (savedScrollY !== null) {
+        sessionStorage.removeItem("kelolaRumahScrollY");
+
+        window.addEventListener("load", function () {
+            requestAnimationFrame(function () {
+                window.scrollTo(0, Number(savedScrollY));
+            });
+        });
+    }
+    // Fitur Lihat Semua / Sembunyikan untuk kedua daftar.
+    document.querySelectorAll("[data-show-more]").forEach(function (button) {
+        const grid = document.querySelector("." + button.dataset.showMore);
+
+        if (!grid) {
+            button.style.display = "none";
+            return;
+        }
+
+        const cards = Array.from(grid.querySelectorAll(":scope > article"));
+
+        if (cards.length <= 3) {
+            button.style.display = "none";
+            return;
+        }
+
+        button.addEventListener("click", function () {
+            const isExpanded = button.getAttribute("aria-expanded") === "true";
+
+            cards.forEach(function (card, index) {
+                if (index >= 3) {
+                    card.classList.toggle("show-more-hidden", isExpanded);
+                }
+            });
+
+            button.setAttribute("aria-expanded", isExpanded ? "false" : "true");
+            button.textContent = isExpanded
+                ? button.dataset.collapsedLabel
+                : button.dataset.expandedLabel;
+        });
+
+        button.setAttribute("aria-expanded", "false");
+    });
+    const adminProfileButton = document.getElementById("adminProfileButton");
+    const adminProfileDropdown = document.getElementById("adminProfileDropdown");
+
+    adminProfileButton.addEventListener("click", function () {
+        const isOpen = adminProfileDropdown.classList.toggle("show");
+
+        adminProfileButton.setAttribute(
+            "aria-expanded",
+            isOpen ? "true" : "false"
+        );
+    });
+
+    document.addEventListener("click", function (event) {
+        if (
+            !adminProfileButton.contains(event.target) &&
+            !adminProfileDropdown.contains(event.target)
+        ) {
+            adminProfileDropdown.classList.remove("show");
+            adminProfileButton.setAttribute("aria-expanded", "false");
+        }
+    });
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+            adminProfileDropdown.classList.remove("show");
+            adminProfileButton.setAttribute("aria-expanded", "false");
+        }
+    });
+</script>
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

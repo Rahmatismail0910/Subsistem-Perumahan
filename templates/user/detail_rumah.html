@@ -1,0 +1,386 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Perumahan | Subsistem Perumahan PT ABC</title>
+    <link rel="stylesheet" href="{% static 'css/user.css' %}">
+<style>
+.house-page { padding: 26px 30px 40px; }
+.house-intro { margin-bottom: 24px; }
+.house-intro h1 { margin: 0 0 8px; color: #172554; }
+.house-intro p { color: #64748b; line-height: 1.6; }
+.house-notice { padding: 16px 18px; margin-bottom: 22px; border-radius: 12px; background: #eff6ff; color: #1e40af; line-height: 1.6; }
+.house-notice.warning { background: #fff7ed; color: #9a3412; }
+.house-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.house-card { overflow: hidden; background: #fff; border: 1px solid #e2e8f0; border-radius: 15px; box-shadow: 0 5px 18px rgba(15,23,42,.05); }
+.house-card img { width: 100%; height: 205px; object-fit: cover; display: block; background: #f1f5f9; }
+.house-card-body { padding: 18px; }
+.house-card h3 { margin: 0 0 8px; color: #172554; }
+.house-type { color: #64748b; font-size: 13px; }
+.house-price { font-size: 19px; font-weight: 700; color: #1d4ed8; margin: 14px 0; }
+.house-status { display: inline-block; padding: 6px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; background: #dcfce7; color: #166534; }
+.house-status.unavailable { background: #fee2e2; color: #991b1b; }
+.house-button { display: inline-block; margin-top: 15px; padding: 10px 15px; border-radius: 8px; background: #1d4ed8; color: #fff; text-decoration: none; font-weight: 600; }
+.house-button:hover { background: #1e40af; }
+.house-detail-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(280px, 1fr); gap: 25px; }
+.house-main-photo { width: 100%; max-height: 430px; object-fit: cover; border-radius: 14px; background: #f1f5f9; }
+.house-info-panel { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 22px; }
+.house-info-panel h2 { margin-top: 0; color: #172554; }
+.house-info-row { padding: 12px 0; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; gap: 15px; }
+.house-description { color: #475569; line-height: 1.8; white-space: pre-line; }
+.house-gallery { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 15px; }
+.house-gallery img { width: 100%; height: 140px; object-fit: cover; border-radius: 10px; background: #f1f5f9; }
+.house-empty { padding: 35px; text-align: center; background: #fff; border: 1px dashed #cbd5e1; border-radius: 14px; color: #64748b; }
+@media(max-width: 1000px) { .house-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media(max-width: 700px) {
+    .house-page { padding: 20px 15px; }
+    .house-grid, .house-detail-grid { grid-template-columns: 1fr; }
+    .house-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+</style>
+</head>
+<body>
+
+<div class="admin-layout">
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-mark">P</div>
+            <div class="brand-name">
+                PT ABC
+                <small>SUBSISTEM PERUMAHAN</small>
+            </div>
+        </div>
+
+        <div class="nav-label">Menu utama</div>
+
+        <nav class="nav-menu">
+            <a href="{% url 'user_dashboard' %}" class="nav-link">
+                <span class="nav-icon">&#8962;</span>
+                Dashboard
+            </a>
+            <a href="{% url 'daftar_rumah_user' %}"
+               class="nav-link{% if request.resolver_match.url_name == 'daftar_rumah_user' or request.resolver_match.url_name == 'detail_rumah_user' %} active{% endif %}">
+                <span class="nav-icon">&#9635;</span>
+                Daftar Perumahan
+            </a>
+
+            <a href="{% url 'user_history' %}" class="nav-link">
+                <span class="nav-icon">&#9670;</span>
+                History & Rekapitulasi
+            </a>
+
+            <a href="{% url 'user_notifications' %}" class="nav-link">
+                <span class="nav-icon">&#9827;</span>
+                Notifikasi
+            </a>
+
+            <a href="{% url 'user_profile' %}" class="nav-link">
+                <span class="nav-icon">&#9825;</span>
+                Profil
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="admin-profile-dropdown" id="userProfileDropdown">
+                <div class="dropdown-heading">Profil USER</div>
+
+                <div class="dropdown-profile">
+                    <div class="dropdown-avatar">
+                        {{ pegawai.nama_lengkap|first|upper }}
+                    </div>
+
+                    <div class="dropdown-user-info">
+                        <strong>{{ pegawai.nama_lengkap }}</strong>
+                        <span>Karyawan USER</span>
+                    </div>
+                </div>
+
+                <div class="dropdown-details">
+                    <div class="detail-row">
+                        <span>ID Karyawan</span>
+                        <strong>{{ pegawai.id_karyawan }}</strong>
+                    </div>
+
+                    <div class="detail-row">
+                        <span>Username</span>
+                        <strong>{{ request.user.username }}</strong>
+                    </div>
+
+                    <div class="detail-row">
+                        <span>Email</span>
+                        <strong>{{ request.user.email }}</strong>
+                    </div>
+
+                    <div class="detail-row">
+                        <span>Jenis Akun</span>
+                        <strong>{{ request.user.jenis_akun }}</strong>
+                    </div>
+                </div>
+
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="dropdown-logout">
+                        Keluar dari Akun
+                    </button>
+                </form>
+            </div>
+
+            <button
+                type="button"
+                class="admin-profile admin-profile-trigger"
+                id="userProfileButton"
+                aria-expanded="false"
+                aria-controls="userProfileDropdown"
+            >
+                <div class="avatar">
+                    {{ pegawai.nama_lengkap|first|upper }}
+                </div>
+
+                <div class="profile-info">
+                    <strong>USER</strong>
+                    <span>{{ pegawai.nama_lengkap }}</span>
+                </div>
+
+                <span class="profile-chevron">&#8964;</span>
+            </button>
+
+        </div>
+    </aside>
+
+    <main class="main-content">
+    <header class="topbar">
+        <div>
+            <div class="breadcrumb">
+                Beranda / <a href="{% url 'daftar_rumah_user' %}">Daftar Perumahan</a> /
+                <strong>Detail Rumah</strong>
+            </div>
+            <div class="topbar-title">Detail Perumahan</div>
+        </div>
+        <div class="topbar-right">
+            <div class="date-chip">{% now "d F Y" %}</div>
+        </div>
+    </header>
+
+    <div class="house-page">
+        <section class="house-intro">
+            <h1>{{ rumah.nama_rumah }}</h1>
+            <p>Informasi lengkap rumah yang ditawarkan oleh PT ABC.</p>
+            <a class="house-button" href="{% url 'daftar_rumah_user' %}">Kembali ke Daftar Perumahan</a>
+        </section>
+
+        {% if pemilihan_saya %}
+            <div class="house-notice">
+                Anda sudah memilih <strong>{{ pemilihan_saya.rumah.nama_rumah }}</strong>.
+                Setiap pegawai hanya dapat memilih satu rumah.
+            </div>
+        {% elif not memenuhi_syarat %}
+            <div class="house-notice warning">
+                Akun Anda belum memenuhi persyaratan pemilihan rumah.
+                Persyaratan meliputi status pegawai aktif dan masa kerja minimal 5 tahun.
+            </div>
+        {% elif pengajuan_diproses %}
+            <div class="house-notice warning">
+                Pengajuan rumah Anda masih diproses ADMIN.
+                Anda dapat melanjutkan pemilihan setelah ADMIN memberikan keputusan.
+            </div>
+        {% elif rumah_disetujui_ids and rumah.id not in rumah_disetujui_ids %}
+            <div class="house-notice warning">
+                Pengajuan Anda telah disetujui ADMIN.
+                Silakan lanjutkan pemilihan melalui rumah yang telah disetujui.
+            </div>
+        {% elif not aturan_pembiayaan %}
+            <div class="house-notice warning">
+                Aturan pembiayaan untuk golongan {{ pegawai.golongan }} belum tersedia.
+                Simulasi pembiayaan belum dapat ditampilkan.
+            </div>
+        {% endif %}
+
+        <section class="house-detail-grid">
+            <div>
+                {% if rumah.foto %}
+                    <img class="house-main-photo" src="{{ rumah.foto.url }}" alt="Foto utama {{ rumah.nama_rumah }}">
+                {% else %}
+                    <div class="house-empty">Foto utama rumah belum tersedia.</div>
+                {% endif %}
+
+                <h2>Galeri Rumah</h2>
+                <div class="house-gallery">
+                    {% for foto in rumah.foto_galeri.all %}
+                        <img src="{{ foto.foto.url }}" alt="{{ foto.keterangan|default:rumah.nama_rumah }}">
+                    {% empty %}
+                        <p>Belum ada foto galeri tambahan.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="house-info-panel">
+                <h2>Informasi Rumah</h2>
+
+                <div class="house-info-row">
+                    <span>Nama Rumah</span>
+                    <strong>{{ rumah.nama_rumah }}</strong>
+                </div>
+                <div class="house-info-row">
+                    <span>Tipe Rumah</span>
+                    <strong>{{ rumah.tipe_rumah }}</strong>
+                </div>
+                <div class="house-info-row">
+                    <span>Harga</span>
+                    <strong>Rp {{ rumah.harga|floatformat:0 }}</strong>
+                </div>
+                <div class="house-info-row">
+                    <span>Status</span>
+                    {% if rumah.tersedia and not rumah.pemilihan %}
+                        <strong style="color:#15803d;">Tersedia</strong>
+                    {% else %}
+                        <strong style="color:#b91c1c;">Tidak tersedia</strong>
+                    {% endif %}
+                </div>
+
+                {% if rumah.pemilihan %}
+                    <div class="house-notice warning" style="margin-top:18px;">
+                        Rumah ini telah dipilih oleh
+                        <strong>{{ rumah.pemilihan.pegawai.nama_lengkap }}</strong>
+                        ({{ rumah.pemilihan.pegawai.id_karyawan }}).
+                    </div>
+                {% endif %}
+
+                <h2 style="margin-top:25px;">Informasi Pembiayaan</h2>
+                <div class="house-info-row">
+                    <span>Golongan Pegawai</span>
+                    <strong>{{ pegawai.golongan }}</strong>
+                </div>
+
+                {% if aturan_pembiayaan %}
+                    <div class="house-info-row">
+                        <span>Persentase DP</span>
+                        <strong>{{ aturan_pembiayaan.persentase_dp }}%</strong>
+                    </div>
+                    <div class="house-info-row">
+                        <span>Tenor</span>
+                        <strong>{{ aturan_pembiayaan.tenor_bulan }} bulan</strong>
+                    </div>
+                    {% if simulasi %}
+                        <div class="house-info-row">
+                            <span>Nominal Uang Muka (DP)</span>
+                            <strong>Rp {{ simulasi.uang_muka|floatformat:2 }}</strong>
+                        </div>
+                        <div class="house-info-row">
+                            <span>Total Pembiayaan</span>
+                            <strong>Rp {{ simulasi.total_pembiayaan|floatformat:2 }}</strong>
+                        </div>
+                        <div class="house-info-row">
+                            <span>Tenor Pembiayaan</span>
+                            <strong>{{ aturan_pembiayaan.tenor_bulan }} bulan</strong>
+                        </div>
+                        <div class="house-info-row">
+                            <span>Total Cicilan per Bulan</span>
+                            <strong>Rp {{ simulasi.cicilan_total|floatformat:2 }}</strong>
+                        </div>
+                        <div class="house-info-row">
+                            <span>Potongan Karyawan ({{ simulasi.persentase_karyawan }}%)</span>
+                            <strong>Rp {{ simulasi.potongan_karyawan|floatformat:2 }}</strong>
+                        </div>
+                        <div class="house-info-row">
+                            <span>Subsidi Perusahaan ({{ simulasi.persentase_perusahaan }}%)</span>
+                            <strong>Rp {{ simulasi.subsidi_perusahaan|floatformat:2 }}</strong>
+                        </div>
+                        <p class="house-description">
+                            Perhitungan merupakan simulasi berdasarkan golongan dan aturan pembiayaan yang ditetapkan ADMIN.
+                        </p>
+                    {% else %}
+                        <p class="house-description">
+                            Aturan DP dan tenor untuk golongan Anda belum dapat digunakan. Silakan menunggu ADMIN menetapkan aturan pembiayaan.
+                        </p>
+                    {% endif %}
+                {% else %}
+                    <p class="house-description">
+                        Aturan DP dan tenor untuk golongan Anda belum ditetapkan oleh ADMIN.
+                    </p>
+                {% endif %}
+            </div>
+        </section>
+
+        {% if boleh_memilih_rumah and memenuhi_syarat and aturan_pembiayaan and simulasi and rumah.tersedia %}
+            <div class="house-notice" style="margin-top:25px;">
+                <h3>Konfirmasi Pemilihan Rumah</h3>
+                <p>
+                    Pastikan rumah dan rincian pembiayaan sudah sesuai.
+                    Setelah dikonfirmasi, pilihan rumah tidak dapat dibatalkan
+                    atau diganti.
+                </p>
+                <p>
+                    Cicilan pertama dijadwalkan mulai bulan berikutnya.
+                </p>
+                <form method="post"
+                      action="{% url 'detail_rumah_user' rumah.id %}"
+                      onsubmit="return confirm('Apakah Anda yakin ingin memilih rumah ini? Pilihan tidak dapat dibatalkan.');">
+                    {% csrf_token %}
+                    <input type="hidden" name="aksi" value="konfirmasi_pemilihan">
+                    <button type="submit" class="house-button">
+                        Konfirmasi Pilih Rumah
+                    </button>
+                </form>
+            </div>
+        {% elif not pemilihan_saya and not rumah.tersedia %}
+            <div class="house-notice warning" style="margin-top:25px;">
+                Rumah ini sudah tidak tersedia untuk dipilih.
+            </div>
+        {% endif %}
+
+        <section style="margin-top:25px;">
+            <h2>Deskripsi Rumah</h2>
+            <div class="house-info-panel house-description">
+                {% if rumah.deskripsi %}
+                    {{ rumah.deskripsi }}
+                {% else %}
+                    Belum ada deskripsi untuk rumah ini.
+                {% endif %}
+            </div>
+        </section>
+    </div>
+</main>
+</div>
+
+<script>
+    const userProfileButton = document.getElementById("userProfileButton");
+    const userProfileDropdown = document.getElementById("userProfileDropdown");
+
+    userProfileButton.addEventListener("click", function () {
+        const isOpen = userProfileDropdown.classList.toggle("show");
+
+        userProfileButton.setAttribute(
+            "aria-expanded",
+            isOpen ? "true" : "false"
+        );
+    });
+
+    document.addEventListener("click", function (event) {
+        if (
+            !userProfileButton.contains(event.target) &&
+            !userProfileDropdown.contains(event.target)
+        ) {
+            userProfileDropdown.classList.remove("show");
+            userProfileButton.setAttribute("aria-expanded", "false");
+        }
+    });
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+            userProfileDropdown.classList.remove("show");
+            userProfileButton.setAttribute("aria-expanded", "false");
+        }
+    });
+</script>
+
+</body>
+</html>
+
+
+
+

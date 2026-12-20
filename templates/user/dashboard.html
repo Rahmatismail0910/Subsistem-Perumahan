@@ -1,4 +1,4 @@
-﻿{% load static %}
+{% load static i18n %}
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -27,6 +27,11 @@
             <a href="{% url 'user_dashboard' %}" class="nav-link active">
                 <span class="nav-icon">&#8962;</span>
                 Dashboard
+            </a>
+            <a href="{% url 'daftar_rumah_user' %}"
+               class="nav-link{% if request.resolver_match.url_name == 'daftar_rumah_user' or request.resolver_match.url_name == 'detail_rumah_user' %} active{% endif %}">
+                <span class="nav-icon">&#9635;</span>
+                Daftar Perumahan
             </a>
 
             <a href="{% url 'user_history' %}" class="nav-link">
@@ -146,7 +151,7 @@
                     <div class="stat-icon">Rp</div>
                 </div>
                 <div class="stat-number">
-                    Rp {{ pegawai.gaji|floatformat:0 }}
+                    Rp {% language "id" %}{{ pegawai.gaji|floatformat:"0g" }}{% endlanguage %}
                 </div>
                 <div class="stat-note">
                     Informasi gaji berdasarkan data kepegawaian
@@ -159,8 +164,8 @@
                     <div class="stat-icon">&#8962;</div>
                 </div>
                 <div class="stat-number">
-                    {% if pegawai.cicilan_bulanan %}
-                        Rp {{ pegawai.cicilan_bulanan|floatformat:0 }}
+                    {% if ringkasan_pembiayaan.cicilan_bulanan %}
+                        Rp {% language "id" %}{{ ringkasan_pembiayaan.cicilan_bulanan|floatformat:"0g" }}{% endlanguage %}
                     {% else %}
                         Belum ditentukan
                     {% endif %}
@@ -228,22 +233,135 @@
                 <div class="payment-amount">
                     <span>Jumlah cicilan bulanan</span>
                     <strong>
-                        {% if pegawai.cicilan_bulanan %}
-                            Rp {{ pegawai.cicilan_bulanan|floatformat:0 }}
+                        {% if ringkasan_pembiayaan.cicilan_bulanan %}
+                            Rp {% language "id" %}{{ ringkasan_pembiayaan.cicilan_bulanan|floatformat:"0g" }}{% endlanguage %}
                         {% else %}
                             Belum ditentukan
                         {% endif %}
                     </strong>
 
+                    <div style="
+                        display: flex;
+                        flex-direction: column;
+                        gap: 7px;
+                        margin-top: 12px;
+                        font-size: 13px;
+                        font-weight: 500;
+                        text-align: right;
+                    ">
+                        <div>
+                            <span>Potongan karyawan:</span>
+                            <strong style="font-size: 14px;">
+                                Rp {% language "id" %}{{ ringkasan_pembiayaan.potongan_karyawan|floatformat:"0g" }}{% endlanguage %}
+                            </strong>
+                        </div>
+                        <div>
+                            <span>Subsidi perusahaan:</span>
+                            <strong style="font-size: 14px;">
+                                Rp {% language "id" %}{{ ringkasan_pembiayaan.subsidi_perusahaan|floatformat:"0g" }}{% endlanguage %}
+                            </strong>
+                        </div>
+                    </div>
+
                     {% if pembayaran_bulan_ini %}
                         <small>
                             Jumlah tercatat:
-                            Rp {{ pembayaran_bulan_ini.jumlah_bayar|floatformat:0 }}
+                            Rp {% language "id" %}{{ pembayaran_bulan_ini.jumlah_bayar|floatformat:"0g" }}{% endlanguage %}
                         </small>
                     {% endif %}
                 </div>
 
             </div>
+        </section>
+
+        <section class="stats-grid user-summary-grid">
+            <article class="stat-card">
+                <div class="stat-label">Progres Pelunasan Cicilan</div>
+
+                {% if ada_pembiayaan %}
+                    <div style="
+                        display: flex;
+                        align-items: center;
+                        flex-wrap: wrap;
+                        gap: 24px;
+                        margin-top: 18px;
+                    ">
+                        <div style="
+                            width: 132px;
+                            height: 132px;
+                            flex-shrink: 0;
+                        ">
+                            <svg viewBox="0 0 120 120"
+                                 width="132"
+                                 height="132"
+                                 role="img"
+                                 aria-label="Progres pelunasan {{ persentase_pelunasan }} persen">
+                                <circle
+                                    cx="60"
+                                    cy="60"
+                                    r="46"
+                                    fill="none"
+                                    stroke="#e5e7eb"
+                                    stroke-width="12"
+                                />
+                                {% if persentase_pelunasan > 0 %}
+                                <circle
+                                    cx="60"
+                                    cy="60"
+                                    r="46"
+                                    fill="none"
+                                    stroke="#16a34a"
+                                    stroke-width="12"
+                                    stroke-dasharray="{{ panjang_diagram_lunas }} 289.03"
+                                    stroke-linecap="round"
+                                    transform="rotate(-90 60 60)"
+                                />
+                                {% endif %}
+                                <text
+                                    x="60"
+                                    y="57"
+                                    text-anchor="middle"
+                                    font-size="19"
+                                    font-weight="bold"
+                                    fill="currentColor"
+                                >{{ persentase_pelunasan }}%</text>
+                                <text
+                                    x="60"
+                                    y="73"
+                                    text-anchor="middle"
+                                    font-size="9"
+                                    fill="currentColor"
+                                >Lunas</text>
+                            </svg>
+                        </div>
+
+                        <div style="
+                            display: flex;
+                            flex-direction: column;
+                            gap: 10px;
+                            min-width: 180px;
+                        ">
+                            <div>
+                                <div class="stat-note">Cicilan lunas</div>
+                                <strong>{{ jumlah_cicilan_lunas }} bulan</strong>
+                            </div>
+                            <div>
+                                <div class="stat-note">Sisa cicilan</div>
+                                <strong>{{ sisa_cicilan }} bulan</strong>
+                            </div>
+                            <div>
+                                <div class="stat-note">Total tenor</div>
+                                <strong>{{ tenor_progres }} bulan</strong>
+                            </div>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="stat-note" style="margin-top: 16px;">
+                        Belum terdapat pembiayaan rumah aktif atau lunas
+                        yang dapat dihitung progres pelunasannya.
+                    </div>
+                {% endif %}
+            </article>
         </section>
 
         <section class="stats-grid user-summary-grid">

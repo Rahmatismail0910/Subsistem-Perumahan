@@ -1,4 +1,4 @@
-﻿
+
 {% load static %}
 <!DOCTYPE html>
 <html lang="id">
@@ -26,6 +26,11 @@
             <a href="{% url 'user_dashboard' %}" class="nav-link">
                 <span class="nav-icon">&#8962;</span>
                 Dashboard
+            </a>
+            <a href="{% url 'daftar_rumah_user' %}"
+               class="nav-link{% if request.resolver_match.url_name == 'daftar_rumah_user' or request.resolver_match.url_name == 'detail_rumah_user' %} active{% endif %}">
+                <span class="nav-icon">&#9635;</span>
+                Daftar Perumahan
             </a>
 
             <a href="{% url 'user_history' %}" class="nav-link">
@@ -221,8 +226,8 @@
                     <div class="profile-detail-item">
                         <span>Cicilan Bulanan</span>
                         <strong>
-                            {% if pegawai.cicilan_bulanan %}
-                                Rp {{ pegawai.cicilan_bulanan|floatformat:0 }}
+                            {% if ringkasan_pembiayaan.cicilan_bulanan %}
+                                Rp {{ ringkasan_pembiayaan.cicilan_bulanan|floatformat:0 }}
                             {% else %}
                                 Belum ditentukan
                             {% endif %}
@@ -231,12 +236,12 @@
 
                     <div class="profile-detail-item">
                         <span>Potongan Karyawan</span>
-                        <strong>Rp {{ pegawai.potongan_karyawan|floatformat:0 }}</strong>
+                        <strong>Rp {{ ringkasan_pembiayaan.potongan_karyawan|floatformat:0 }}</strong>
                     </div>
 
                     <div class="profile-detail-item">
                         <span>Subsidi Perusahaan</span>
-                        <strong>Rp {{ pegawai.subsidi_perusahaan|floatformat:0 }}</strong>
+                        <strong>Rp {{ ringkasan_pembiayaan.subsidi_perusahaan|floatformat:0 }}</strong>
                     </div>
 
                     <div class="profile-detail-item profile-rekening-form">

@@ -1,4 +1,4 @@
-﻿{% load static %}
+{% load static %}
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -26,6 +26,11 @@
             <a href="{% url 'user_dashboard' %}" class="nav-link">
                 <span class="nav-icon">&#8962;</span>
                 Dashboard
+            </a>
+            <a href="{% url 'daftar_rumah_user' %}"
+               class="nav-link{% if request.resolver_match.url_name == 'daftar_rumah_user' or request.resolver_match.url_name == 'detail_rumah_user' %} active{% endif %}">
+                <span class="nav-icon">&#9635;</span>
+                Daftar Perumahan
             </a>
 
             <a href="{% url 'user_history' %}" class="nav-link active">
@@ -171,6 +176,11 @@
                         Riwayat pembayaran cicilan berdasarkan data akun Anda.
                     </p>
                 </div>
+                <a href="{% url 'download_laporan_pencicilan' %}"
+                   class="download-report-btn">
+                    <span aria-hidden="true">?</span>
+                    Download Laporan Excel
+                </a>
             </div>
 
             <form method="get" class="history-filter-form">

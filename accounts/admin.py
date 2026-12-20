@@ -11,6 +11,7 @@ class PegawaiAdmin(admin.ModelAdmin):
     list_display = (
         "id_karyawan",
         "nama_lengkap",
+        "nomor_telepon",
         "tanggal_masuk",
         "gaji",
         "jenis_akun",
@@ -22,6 +23,7 @@ class PegawaiAdmin(admin.ModelAdmin):
     search_fields = (
         "id_karyawan",
         "nama_lengkap",
+        "nomor_telepon",
     )
 
     list_filter = (
@@ -35,11 +37,21 @@ class PegawaiAdmin(admin.ModelAdmin):
     fields = (
         "id_karyawan",
         "nama_lengkap",
+        "nomor_telepon",
         "tanggal_masuk",
         "gaji",
         "jenis_akun",
         "status_aktif",
     )
+
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+
+        # Sinkronkan akun pegawai, tetapi jangan mengubah akun Superuser.
+        CustomUser.objects.filter(
+            employee=obj,
+            is_superuser=False,
+        ).update(is_active=obj.status_aktif)
 
     class Media:
         js = ("js/pegawai_date_picker.js",)

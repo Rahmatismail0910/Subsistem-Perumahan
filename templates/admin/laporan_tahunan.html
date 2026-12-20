@@ -1,0 +1,136 @@
+{% load static %}
+{% load humanize %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laporan Tahunan</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; padding: 0; background: #f4f6fa; color: #243044; font-family: Arial, sans-serif; }
+.container { max-width: 1250px; margin: auto; }
+.header { display: flex; justify-content: space-between; align-items: center; gap: 15px; flex-wrap: wrap; margin-bottom: 22px; }
+h1 { margin: 0 0 7px; font-size: 26px; }
+.muted { color: #718096; font-size: 13px; }
+a { color: #2563eb; text-decoration: none; }
+.back { display: inline-block; padding: 10px 14px; background: white; border: 1px solid #dce2eb; border-radius: 8px; }
+.summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 22px; }
+.card { background: white; border: 1px solid #e4e9f0; border-radius: 12px; padding: 18px; }
+.card small { color: #718096; }
+.card strong { display: block; font-size: 22px; margin-top: 8px; }
+.filter { display: flex; flex-wrap: wrap; gap: 10px; background: white; padding: 16px; border-radius: 12px; margin-bottom: 20px; }
+input, select, button { padding: 10px 12px; border: 1px solid #d7deea; border-radius: 7px; background: white; }
+input { flex: 1; min-width: 190px; }
+button { background: #2563eb; color: white; border: 0; cursor: pointer; }
+.month { background: white; border: 1px solid #e2e8f0; border-radius: 10px; margin-bottom: 12px; overflow: hidden; }
+.month summary { cursor: pointer; padding: 16px 18px; font-weight: bold; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.month summary:hover { background: #f8fafc; }
+.month-content { padding: 0 16px 16px; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; min-width: 750px; font-size: 13px; }
+th, td { padding: 11px 10px; border-bottom: 1px solid #e8edf3; text-align: left; }
+th { background: #f7f9fc; color: #536176; }
+.status-lunas { color: #15803d; font-weight: bold; }
+.status-belum { color: #b45309; font-weight: bold; }
+.empty { padding: 18px; text-align: center; color: #718096; }
+@media(max-width: 750px) {
+ body { padding: 15px; }
+ .summary { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+    <link rel="stylesheet" href="{% static "css/admin.css" %}">
+</head>
+<body>
+<div class="admin-layout">
+    {% include "admin/partials/sidebar.html" %}
+    <main class="main-content">
+
+<div class="container">
+    <div class="header">
+        <div>
+            <h1>Laporan Tahunan</h1>
+            <div class="muted">Rekap pembayaran cicilan berdasarkan periode bulanan</div>
+        </div>
+        <a class="back" href="{% url 'admin_dashboard' %}">Kembali ke Dashboard</a>
+    </div>
+
+    <div class="summary">
+        <div class="card"><small>Total Transaksi</small><strong>{{ total_transaksi }}</strong></div>
+        <div class="card"><small>Pembayaran Lunas</small><strong>{{ total_lunas }}</strong></div>
+        <div class="card"><small>Belum Lunas</small><strong>{{ total_belum_lunas }}</strong></div>
+        <div class="card"><small>Total Cicilan Lunas</small><strong>Rp {{ total_nominal_lunas|floatformat:0|intcomma }}</strong></div>
+        <div class="card"><small>Kontribusi Karyawan Lunas</small><strong>Rp {{ total_nominal_lunas_karyawan|floatformat:0|intcomma }}</strong></div>
+        <div class="card"><small>Subsidi Perusahaan Lunas</small><strong>Rp {{ total_nominal_lunas_perusahaan|floatformat:0|intcomma }}</strong></div>
+    </div>
+
+    <form method="get" class="filter">
+        <select name="tahun">
+            {% for item in daftar_tahun %}
+            <option value="{{ item }}" {% if item == tahun %}selected{% endif %}>{{ item }}</option>
+            {% endfor %}
+        </select>
+        <input type="text" name="q" value="{{ kata_kunci }}" placeholder="Cari nama atau ID karyawan...">
+        <button type="submit">Terapkan Filter</button>
+        <a class="back" href="{% url 'laporan_tahunan' %}">Reset</a>
+    </form>
+
+    {% for bulan in daftar_bulan %}
+    <details class="month" {% if bulan.jumlah_data %}open{% endif %}>
+        <summary>
+            <span>{{ bulan.nama }} {{ tahun }}</span>
+            <span class="muted">
+                {{ bulan.jumlah_data }} transaksi |
+                {{ bulan.jumlah_lunas }} lunas |
+                {{ bulan.jumlah_belum_lunas }} belum lunas |
+                Total tagihan: Rp {{ bulan.total_pembayaran|floatformat:0|intcomma }}
+            </span>
+        </summary>
+        <div class="month-content">
+            {% if bulan.data %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>ID Karyawan</th>
+                        <th>Nama Karyawan</th>
+                        <th>Periode</th>
+                        <th>Kontribusi Karyawan</th>
+                        <th>Subsidi Perusahaan</th>
+                        <th>Total Cicilan</th>
+                        <th>Status</th>
+                        <th>Tanggal Pembayaran</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in bulan.data %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>{{ item.pegawai.id_karyawan }}</td>
+                        <td>{{ item.pegawai.nama_lengkap }}</td>
+                        <td>{{ item.periode|date:"F Y" }}</td>
+                        <td>Rp {{ item.jumlah_bayar|floatformat:0|intcomma }}</td>
+                        <td>Rp {{ item.jumlah_subsidi_perusahaan|floatformat:0|intcomma }}</td>
+                        <td>Rp {{ item.total_cicilan|floatformat:0|intcomma }}</td>
+                        <td>
+                            {% if item.status == "LUNAS" %}
+                            <span class="status-lunas">Lunas</span>
+                            {% else %}
+                            <span class="status-belum">Belum Lunas</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ item.tanggal_pembayaran|date:"d-m-Y"|default:"-" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="empty">Belum ada data pembayaran pada bulan ini.</div>
+            {% endif %}
+        </div>
+    </details>
+    {% endfor %}
+</div>
+    </main>
+</div>
+</body>
+</html>

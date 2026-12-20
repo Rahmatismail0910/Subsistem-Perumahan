@@ -1,4 +1,3 @@
-
 {% load static %}
 <!DOCTYPE html>
 <html lang="id">
@@ -7,97 +6,151 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Notifikasi | Subsistem Perumahan PT ABC</title>
     <link rel="stylesheet" href="{% static 'css/user.css' %}">
+    <style>
+        .notification-summary {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 22px;
+        }
+        .notification-stat {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 22px;
+            border-radius: 13px;
+            background: #fff;
+            box-shadow: 0 3px 14px rgba(20,40,75,.06);
+        }
+        .notification-stat span { display:block; color:#667085; font-size:13px; }
+        .notification-stat strong { display:block; margin-top:7px; font-size:27px; color:#243b60; }
+        .notification-stat small { display:block; margin-top:4px; color:#98a2b3; }
+        .notification-stat-icon { font-size:27px; }
+        .notification-panel {
+            padding:22px;
+            border-radius:13px;
+            background:#fff;
+            box-shadow:0 3px 14px rgba(20,40,75,.06);
+        }
+        .notification-panel-heading {
+            display:flex; justify-content:space-between; align-items:center;
+            gap:12px; flex-wrap:wrap; margin-bottom:18px;
+        }
+        .notification-panel-heading h3 { margin:0 0 5px; }
+        .notification-panel-heading p { margin:0; color:#667085; font-size:13px; }
+        .notification-tabs {
+            display:flex; flex-wrap:wrap; gap:8px; margin-bottom:22px;
+            padding-bottom:16px; border-bottom:1px solid #edf0f4;
+        }
+        .notification-tabs a {
+            padding:9px 14px; border:1px solid #e2e8f0; border-radius:8px;
+            color:#475467; text-decoration:none; font-size:13px;
+        }
+        .notification-tabs a.active { background:#244f91; border-color:#244f91; color:#fff; }
+        .notification-mark-all, .notification-mark-one {
+            border:0; border-radius:7px; background:#edf3fb; color:#244f91;
+            padding:9px 12px; font-size:12px; cursor:pointer;
+        }
+        .notification-mark-all:hover, .notification-mark-one:hover { background:#dce8f8; }
+        .notification-group { margin-top:20px; }
+        .notification-group-title {
+            margin:0 0 12px; color:#344054; font-size:14px; font-weight:700;
+        }
+        .notification-item {
+            display:flex; align-items:flex-start; gap:14px; padding:17px;
+            margin-bottom:10px; border:1px solid #e8edf3; border-radius:11px;
+            background:#fff;
+        }
+        .notification-item.unread { background:#f7faff; border-color:#cbdcf4; }
+        .notification-symbol {
+            width:40px; height:40px; flex:0 0 40px; display:flex;
+            justify-content:center; align-items:center; border-radius:50%;
+            background:#eaf1fc; color:#244f91; font-size:18px;
+        }
+        .notification-symbol.lunas { background:#e8f7ee; color:#16834a; }
+        .notification-symbol.belum-lunas { background:#fff3e8; color:#c66a18; }
+        .notification-content { min-width:0; flex:1; }
+        .notification-content-top {
+            display:flex; justify-content:space-between; align-items:center;
+            gap:10px; flex-wrap:wrap;
+        }
+        .notification-content strong { color:#26364d; font-size:14px; }
+        .notification-content p { margin:7px 0; color:#667085; font-size:13px; line-height:1.6; }
+        .notification-meta { color:#98a2b3; font-size:12px; }
+        .notification-status {
+            display:inline-flex; align-items:center; gap:6px; color:#4776c7;
+            font-size:11px; font-weight:600;
+        }
+        .notification-status::before {
+            content:""; width:7px; height:7px; border-radius:50%; background:#4776c7;
+        }
+        .notification-read-label { color:#98a2b3; font-size:11px; }
+        .notification-actions { margin-top:9px; }
+        .notification-empty {
+            padding:42px 15px; text-align:center; color:#98a2b3;
+            border:1px dashed #dce2ea; border-radius:10px;
+        }
+        @media(max-width:600px) {
+            .notification-summary { grid-template-columns:1fr; }
+            .notification-panel { padding:15px; }
+            .notification-item { padding:13px; }
+        }
+    </style>
 </head>
 <body>
-
 <div class="admin-layout">
     <aside class="sidebar">
         <div class="brand">
             <div class="brand-mark">P</div>
-            <div class="brand-name">
-                PT ABC
-                <small>SUBSISTEM PERUMAHAN</small>
-            </div>
+            <div class="brand-name">PT ABC<small>SUBSISTEM PERUMAHAN</small></div>
         </div>
 
         <div class="nav-label">Menu utama</div>
-
         <nav class="nav-menu">
             <a href="{% url 'user_dashboard' %}" class="nav-link">
-                <span class="nav-icon">&#8962;</span>
-                Dashboard
+                <span class="nav-icon">&#8962;</span>Dashboard
             </a>
-
+            <a href="{% url 'daftar_rumah_user' %}" class="nav-link">
+                <span class="nav-icon">&#9635;</span>Daftar Perumahan
+            </a>
             <a href="{% url 'user_history' %}" class="nav-link">
-                <span class="nav-icon">&#9670;</span>
-                History & Rekapitulasi
+                <span class="nav-icon">&#9670;</span>History & Rekapitulasi
             </a>
-
             <a href="{% url 'user_notifications' %}" class="nav-link active">
-                <span class="nav-icon">&#9827;</span>
-                Notifikasi
+                <span class="nav-icon">&#9827;</span>Notifikasi
             </a>
-
             <a href="{% url 'user_profile' %}" class="nav-link">
-                <span class="nav-icon">&#9825;</span>
-                Profil
+                <span class="nav-icon">&#9825;</span>Profil
             </a>
         </nav>
 
         <div class="sidebar-bottom">
             <div class="admin-profile-dropdown" id="userProfileDropdown">
                 <div class="dropdown-heading">Profil USER</div>
-
                 <div class="dropdown-profile">
-                    <div class="dropdown-avatar">
-                        {{ pegawai.nama_lengkap|first|upper }}
-                    </div>
+                    <div class="dropdown-avatar">{{ pegawai.nama_lengkap|first|upper }}</div>
                     <div class="dropdown-user-info">
                         <strong>{{ pegawai.nama_lengkap }}</strong>
                         <span>Karyawan USER</span>
                     </div>
                 </div>
-
                 <div class="dropdown-details">
-                    <div class="detail-row">
-                        <span>ID Karyawan</span>
-                        <strong>{{ pegawai.id_karyawan }}</strong>
-                    </div>
-                    <div class="detail-row">
-                        <span>Username</span>
-                        <strong>{{ request.user.username }}</strong>
-                    </div>
-                    <div class="detail-row">
-                        <span>Email</span>
-                        <strong>{{ request.user.email }}</strong>
-                    </div>
-                    <div class="detail-row">
-                        <span>Jenis Akun</span>
-                        <strong>{{ request.user.jenis_akun }}</strong>
-                    </div>
+                    <div class="detail-row"><span>ID Karyawan</span><strong>{{ pegawai.id_karyawan }}</strong></div>
+                    <div class="detail-row"><span>Username</span><strong>{{ request.user.username }}</strong></div>
+                    <div class="detail-row"><span>Email</span><strong>{{ request.user.email }}</strong></div>
+                    <div class="detail-row"><span>Jenis Akun</span><strong>{{ request.user.jenis_akun }}</strong></div>
                 </div>
-
                 <form method="post" action="{% url 'logout' %}">
                     {% csrf_token %}
-                    <button type="submit" class="dropdown-logout">
-                        Keluar dari Akun
-                    </button>
+                    <button type="submit" class="dropdown-logout">Keluar dari Akun</button>
                 </form>
             </div>
-
-            <button
-                type="button"
-                class="admin-profile admin-profile-trigger"
-                id="userProfileButton"
-                aria-expanded="false"
-                aria-controls="userProfileDropdown"
-            >
-                <div class="avatar">
-                    {{ pegawai.nama_lengkap|first|upper }}
-                </div>
+            <button type="button" class="admin-profile admin-profile-trigger"
+                    id="userProfileButton" aria-expanded="false"
+                    aria-controls="userProfileDropdown">
+                <div class="avatar">{{ pegawai.nama_lengkap|first|upper }}</div>
                 <div class="profile-info">
-                    <strong>USER</strong>
-                    <span>{{ pegawai.nama_lengkap }}</span>
+                    <strong>USER</strong><span>{{ pegawai.nama_lengkap }}</span>
                 </div>
                 <span class="profile-chevron">&#8964;</span>
             </button>
@@ -116,90 +169,117 @@
             <div class="welcome-section">
                 <div>
                     <h2>Pusat Notifikasi</h2>
-                    <p>
-                        Halo, {{ pegawai.nama_lengkap }}.
-                        Berikut informasi terbaru terkait pembayaran
-                        pembiayaan perumahan Anda.
-                    </p>
+                    <p>Halo, {{ pegawai.nama_lengkap }}. Pantau informasi pembayaran pembiayaan perumahan Anda di sini.</p>
                 </div>
             </div>
 
-            <div class="stats-grid">
-                <div class="stat-card">
-                    <div class="stat-info">
+            <div class="notification-summary">
+                <div class="notification-stat">
+                    <div>
                         <span>Total Notifikasi</span>
                         <strong>{{ jumlah_notifikasi }}</strong>
-                        <small>Informasi pembayaran Anda</small>
+                        <small>Seluruh informasi yang diterima</small>
                     </div>
-                    <div class="stat-icon">&#128276;</div>
+                    <div class="notification-stat-icon">&#128276;</div>
+                </div>
+                <div class="notification-stat">
+                    <div>
+                        <span>Belum Dibaca</span>
+                        <strong>{{ jumlah_belum_dibaca }}</strong>
+                        <small>Notifikasi yang perlu diperiksa</small>
+                    </div>
+                    <div class="notification-stat-icon">&#128276;</div>
                 </div>
             </div>
 
-            <div class="content-card">
-                <div class="section-heading">
+            <div class="notification-panel">
+                <div class="notification-panel-heading">
                     <div>
                         <h3>Daftar Notifikasi</h3>
-                        <p>Informasi berdasarkan catatan pembayaran Anda</p>
+                        <p>Riwayat informasi pembayaran Anda</p>
                     </div>
+                    {% if jumlah_belum_dibaca > 0 %}
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="aksi" value="tandai_semua_dibaca">
+                        <button class="notification-mark-all" type="submit">Tandai Semua Dibaca</button>
+                    </form>
+                    {% endif %}
                 </div>
 
-                <div class="notification-list">
-                    {% for item in notifikasi %}
-                        <div class="notification-item notification-{{ item.jenis }}">
-                            <div class="notification-symbol">
-                                {% if item.jenis == "success" %}
-                                    &#10004;
-                                {% elif item.jenis == "warning" %}
-                                    &#9888;
+                <nav class="notification-tabs">
+                    <a href="?filter=semua" class="{% if filter_aktif == 'semua' %}active{% endif %}">Semua</a>
+                    <a href="?filter=belum_dibaca" class="{% if filter_aktif == 'belum_dibaca' %}active{% endif %}">Belum Dibaca</a>
+                    <a href="?filter=lunas" class="{% if filter_aktif == 'lunas' %}active{% endif %}">Pembayaran Lunas</a>
+                    <a href="?filter=belum_lunas" class="{% if filter_aktif == 'belum_lunas' %}active{% endif %}">Belum Lunas</a>
+                    <a href="?filter=pengingat" class="{% if filter_aktif == 'pengingat' %}active{% endif %}">Pengingat</a>
+                    <a href="?filter=pengajuan" class="{% if filter_aktif == 'pengajuan' %}active{% endif %}">Pengajuan Rumah</a>
+                </nav>
+
+                {% for grup in kelompok_notifikasi %}
+                <div class="notification-group">
+                    <h4 class="notification-group-title">{{ grup.judul }}</h4>
+                    {% for item in grup.items %}
+                    <article class="notification-item {% if not item.sudah_dibaca %}unread{% endif %}">
+                        <div class="notification-symbol {% if item.kategori == 'PEMBAYARAN_LUNAS' %}lunas{% elif item.kategori == 'PEMBAYARAN_BELUM_LUNAS' %}belum-lunas{% endif %}">
+                            {% if item.kategori == 'PEMBAYARAN_LUNAS' %}&#10004;
+                            {% elif item.kategori == 'PEMBAYARAN_BELUM_LUNAS' %}&#9888;
+                            {% else %}&#8505;{% endif %}
+                        </div>
+                        <div class="notification-content">
+                            <div class="notification-content-top">
+                                <strong>{{ item.judul }}</strong>
+                                {% if not item.sudah_dibaca %}
+                                <span class="notification-status">Belum dibaca</span>
                                 {% else %}
-                                    &#8505;
+                                <span class="notification-read-label">Sudah dibaca</span>
                                 {% endif %}
                             </div>
-
-                            <div class="notification-content">
-                                <strong>{{ item.judul }}</strong>
-                                <p>{{ item.pesan }}</p>
-                                <span>
-                                    {{ item.tanggal|date:"d F Y" }}
-                                </span>
+                            <p>{{ item.pesan }}</p>
+                            <span class="notification-meta">{{ item.tanggal_dibuat|date:"d F Y, H:i" }}</span>
+                            {% if not item.sudah_dibaca %}
+                            <div class="notification-actions">
+                                <form method="post">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="aksi" value="tandai_dibaca">
+                                    <input type="hidden" name="notifikasi_id" value="{{ item.pk }}">
+                                    <button type="submit" class="notification-mark-one">Tandai Sudah Dibaca</button>
+                                </form>
                             </div>
+                            {% endif %}
                         </div>
-                    {% empty %}
-                        <div class="empty-state">
-                            Belum ada notifikasi untuk ditampilkan.
-                        </div>
+                    </article>
                     {% endfor %}
                 </div>
+                {% empty %}
+                <div class="notification-empty">
+                    <div style="font-size:32px;margin-bottom:10px;">&#128276;</div>
+                    <strong>Belum Ada Notifikasi</strong>
+                    <p>Tidak ada notifikasi pada kategori ini.</p>
+                </div>
+                {% endfor %}
             </div>
         </section>
     </main>
 </div>
-
 <script>
 document.addEventListener("DOMContentLoaded", function () {
-    const profileButton = document.getElementById("userProfileButton");
-    const profileDropdown = document.getElementById("userProfileDropdown");
-
-    if (profileButton && profileDropdown) {
-        profileButton.addEventListener("click", function (event) {
+    const button = document.getElementById("userProfileButton");
+    const dropdown = document.getElementById("userProfileDropdown");
+    if (button && dropdown) {
+        button.addEventListener("click", function (event) {
             event.stopPropagation();
-
-            const isOpen = profileDropdown.classList.toggle("show");
-            profileButton.setAttribute("aria-expanded", isOpen);
+            const open = dropdown.classList.toggle("show");
+            button.setAttribute("aria-expanded", open);
         });
-
         document.addEventListener("click", function (event) {
-            if (
-                !profileDropdown.contains(event.target) &&
-                !profileButton.contains(event.target)
-            ) {
-                profileDropdown.classList.remove("show");
-                profileButton.setAttribute("aria-expanded", "false");
+            if (!dropdown.contains(event.target) && !button.contains(event.target)) {
+                dropdown.classList.remove("show");
+                button.setAttribute("aria-expanded", "false");
             }
         });
     }
 });
 </script>
-
 </body>
 </html>

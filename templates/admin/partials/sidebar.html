@@ -1,0 +1,119 @@
+<aside class="sidebar">
+    <div class="brand">
+        <div class="brand-mark">P</div>
+        <div class="brand-name">
+            PT ABC
+            <small>SUBSISTEM PERUMAHAN</small>
+        </div>
+    </div>
+
+    <div class="nav-label">Menu utama</div>
+
+    <nav class="nav-menu">
+        <a href="{% url 'admin_dashboard' %}"
+           class="nav-link {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}">
+            Dashboard
+        </a>
+
+        <a href="{% url 'data_karyawan' %}"
+           class="nav-link {% if request.resolver_match.url_name == 'data_karyawan' %}active{% endif %}">
+            Data Karyawan
+        </a>
+
+        <a href="{% url 'kelola_rumah' %}"
+           class="nav-link {% if request.resolver_match.url_name == 'kelola_rumah' or request.resolver_match.url_name == 'detail_rumah_admin' %}active{% endif %}">
+            Daftar Perumahan
+        </a>
+
+        <a href="{% url 'data_cicilan' %}"
+           class="nav-link {% if request.resolver_match.url_name == 'data_cicilan' %}active{% endif %}">
+            Daftar Cicilan
+        </a>
+
+        <a href="{% url 'pembayaran_admin' %}"
+           class="nav-link {% if request.resolver_match.url_name == 'pembayaran_admin' %}active{% endif %}">
+            Pembayaran
+        </a>
+
+        <details class="nav-report"
+            {% if request.resolver_match.url_name == 'rekap_karyawan' or request.resolver_match.url_name == 'detail_rekap_karyawan' or request.resolver_match.url_name == 'laporan_tahunan' or request.resolver_match.url_name == 'laporan_pelunasan' %}
+            open
+            {% endif %}>
+            <summary class="nav-link">History dan Rekapitulasi</summary>
+
+            <div class="nav-report-submenu">
+                <a href="{% url 'rekap_karyawan' %}"
+                   class="{% if request.resolver_match.url_name == 'rekap_karyawan' or request.resolver_match.url_name == 'detail_rekap_karyawan' %}active{% endif %}">
+                    Rekap Karyawan
+                </a>
+
+                <a href="{% url 'laporan_tahunan' %}"
+                   class="{% if request.resolver_match.url_name == 'laporan_tahunan' %}active{% endif %}">
+                    Laporan Tahunan
+                </a>
+
+                <a href="{% url 'laporan_pelunasan' %}"
+                   class="{% if request.resolver_match.url_name == 'laporan_pelunasan' %}active{% endif %}">
+                    Laporan Pelunasan
+                </a>
+            </div>
+        </details>
+
+        <a href="{% url 'admin_notifications' %}"
+           class="nav-link {% if request.resolver_match.url_name == 'admin_notifications' %}active{% endif %}">
+            Notifikasi
+        </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+        <div class="admin-profile-dropdown" id="adminProfileDropdown">
+            <div class="dropdown-heading">Profil ADMIN</div>
+
+            <div class="dropdown-profile">
+                <div class="dropdown-avatar">{{ request.user.employee.nama_lengkap|first|upper }}</div>
+                <div class="dropdown-user-info">
+                    <strong>{{ request.user.employee.nama_lengkap }}</strong>
+                    <span>ADMIN Operasional</span>
+                </div>
+            </div>
+
+            <div class="dropdown-details">
+                <div class="detail-row">
+                    <span>ID Karyawan</span>
+                    <strong>{{ request.user.employee.id_karyawan }}</strong>
+                </div>
+                <div class="detail-row">
+                    <span>Username</span>
+                    <strong>{{ request.user.username }}</strong>
+                </div>
+                <div class="detail-row">
+                    <span>Email</span>
+                    <strong>{{ request.user.email }}</strong>
+                </div>
+                <div class="detail-row">
+                    <span>Jenis Akun</span>
+                    <strong>{{ request.user.jenis_akun }}</strong>
+                </div>
+            </div>
+
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="dropdown-logout">
+                    Keluar dari Akun
+                </button>
+            </form>
+        </div>
+
+        <button type="button"
+                class="admin-profile admin-profile-trigger"
+                id="adminProfileButton"
+                aria-expanded="false"
+                aria-controls="adminProfileDropdown">
+            <div class="avatar">{{ request.user.employee.nama_lengkap|first|upper }}</div>
+            <div class="profile-info">
+                <strong>ADMIN Operasional</strong>
+                <span>{{ request.user.employee.nama_lengkap }}</span>
+            </div>
+        </button>
+    </div>
+</aside>

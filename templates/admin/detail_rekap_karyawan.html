@@ -1,0 +1,374 @@
+{% load static i18n %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Rekap Karyawan</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            background: #f4f6fa;
+            color: #263244;
+            font-family: Arial, sans-serif;
+        }
+        .page {
+            max-width: 1250px;
+            margin: auto;
+            padding: 32px 24px;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        h1 { margin: 0 0 8px; font-size: 27px; }
+        h2 { font-size: 18px; margin: 0 0 18px; }
+        .subtitle { color: #718096; margin: 0; }
+        .back {
+            text-decoration: none;
+            color: #2457a7;
+            font-weight: 700;
+        }
+        .section {
+            background: white;
+            border: 1px solid #e5eaf0;
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 20px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+        }
+        .field span {
+            display: block;
+            color: #718096;
+            font-size: 12px;
+            margin-bottom: 7px;
+        }
+        .field strong {
+            display: block;
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+        .status {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .green {
+            color: #15803d;
+            background: rgba(22,163,74,.10);
+        }
+        .red {
+            color: #b91c1c;
+            background: rgba(220,38,38,.09);
+        }
+        .table-wrap { overflow-x: auto; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 700px;
+        }
+        th, td {
+            padding: 13px 12px;
+            border-bottom: 1px solid #edf0f4;
+            text-align: left;
+            font-size: 13px;
+        }
+        th {
+            background: #f7f9fc;
+            color: #52657d;
+            font-size: 12px;
+        }
+        .empty {
+            text-align: center;
+            color: #718096;
+            padding: 25px;
+        }
+        .no-financing {
+            padding: 16px;
+            border-radius: 9px;
+            color: #8a5a00;
+            background: rgba(234,179,8,.10);
+        }
+        @media(max-width:800px) {
+            .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media(max-width:550px) {
+            .grid { grid-template-columns: 1fr; }
+            .page { padding: 22px 14px; }
+            .header { align-items: flex-start; flex-direction: column; }
+        }
+    </style>
+    <link rel="stylesheet" href="{% static "css/admin.css" %}">
+</head>
+<body>
+<div class="admin-layout">
+    {% include "admin/partials/sidebar.html" %}
+    <main class="main-content">
+
+<div class="page">
+    <div class="header">
+        <div>
+            <h1>Detail Rekap Karyawan</h1>
+            <p class="subtitle">
+                {{ pegawai.nama_lengkap }} · {{ pegawai.id_karyawan }}
+            </p>
+        </div>
+        <a class="back" href="{% url 'rekap_karyawan' %}">? Kembali ke Rekap</a>
+    </div>
+
+    <div class="section">
+        <h2>Informasi Karyawan</h2>
+        <div class="grid">
+            <div class="field">
+                <span>ID Karyawan</span>
+                <strong>{{ pegawai.id_karyawan }}</strong>
+            </div>
+            <div class="field">
+                <span>Nama Lengkap</span>
+                <strong>{{ pegawai.nama_lengkap }}</strong>
+            </div>
+            <div class="field">
+                <span>Nomor Telepon Karyawan</span>
+                <strong>{{ pegawai.nomor_telepon|default:"-" }}</strong>
+            </div>
+            <div class="field">
+                <span>Golongan</span>
+                <strong>{{ pegawai.golongan }}</strong>
+            </div>
+            <div class="field">
+                <span>Gaji</span>
+                <strong>{% language "id" %}Rp {{ pegawai.gaji|floatformat:"0g" }}{% endlanguage %}</strong>
+            </div>
+            <div class="field">
+                <span>Tanggal Masuk</span>
+                <strong>
+                    {% if pegawai.tanggal_masuk %}
+                        {{ pegawai.tanggal_masuk|date:"d-m-Y" }}
+                    {% elif pegawai.tahun_masuk %}
+                        {{ pegawai.tahun_masuk }}
+                    {% else %}
+                        -
+                    {% endif %}
+                </strong>
+            </div>
+            <div class="field">
+                <span>Masa Kerja</span>
+                <strong>{{ pegawai.masa_kerja }} tahun</strong>
+            </div>
+            <div class="field">
+                <span>Status Karyawan</span>
+                <strong>
+                    {% if pegawai.status_aktif %}Aktif{% else %}Tidak Aktif{% endif %}
+                </strong>
+            </div>
+            <div class="field">
+                <span>Nama Bank</span>
+                <strong>{{ pegawai.nama_bank|default:"-" }}</strong>
+            </div>
+            <div class="field">
+                <span>Nomor Rekening</span>
+                <strong>{{ pegawai.nomor_rekening|default:"-" }}</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Informasi Rumah yang Dipilih</h2>
+
+        {% if rumah_dipilih %}
+        <div class="grid">
+            <div class="field">
+                <span>Nama Rumah</span>
+                <strong>{{ rumah_dipilih.nama_rumah|default:"-" }}</strong>
+            </div>
+            <div class="field">
+                <span>Tipe Rumah</span>
+                <strong>{{ rumah_dipilih.tipe_rumah|default:"-" }}</strong>
+            </div>
+            <div class="field">
+                <span>Harga Rumah</span>
+                <strong>{% language "id" %}Rp {{ rumah_dipilih.harga|floatformat:"0g" }}{% endlanguage %}</strong>
+            </div>
+            <div class="field">
+                <span>Nama Pemilik</span>
+                <strong>{{ rumah_dipilih.nama_pemilik|default:"-" }}</strong>
+            </div>
+            <div class="field">
+                <span>Nomor Telepon Pemilik</span>
+                <strong>{{ rumah_dipilih.telepon_pemilik|default:"-" }}</strong>
+            </div>
+            <div class="field">
+                <span>Alamat Rumah</span>
+                <strong>{{ rumah_dipilih.alamat|default:"-" }}</strong>
+            </div>
+            <div class="field">
+                <span>Luas Tanah</span>
+                <strong>{{ rumah_dipilih.luas_tanah|default:"-" }}</strong>
+            </div>
+            <div class="field">
+                <span>Luas Bangunan</span>
+                <strong>{{ rumah_dipilih.luas_bangunan|default:"-" }}</strong>
+            </div>
+            <div class="field">
+                <span>Kamar Tidur</span>
+                <strong>{{ rumah_dipilih.jumlah_kamar_tidur|default:"-" }}</strong>
+            </div>
+            <div class="field">
+                <span>Kamar Mandi</span>
+                <strong>{{ rumah_dipilih.jumlah_kamar_mandi|default:"-" }}</strong>
+            </div>
+            <div class="field">
+                <span>Fasilitas</span>
+                <strong>{{ rumah_dipilih.fasilitas|default:"-" }}</strong>
+            </div>
+        </div>
+        {% else %}
+        <div class="no-financing">
+            Karyawan ini belum memilih atau belum memiliki rumah yang disetujui.
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="section">
+        <h2>Informasi Pembiayaan Rumah</h2>
+
+        {% if pembiayaan %}
+        <div class="grid">
+            <div class="field">
+                <span>Status Pembiayaan</span>
+                <strong>{{ pembiayaan.get_status_display }}</strong>
+            </div>
+            <div class="field">
+                <span>Harga Rumah</span>
+                <strong>{% language "id" %}Rp {{ pembiayaan.harga_rumah|floatformat:"0g" }}{% endlanguage %}</strong>
+            </div>
+            <div class="field">
+                <span>Uang Muka (DP)</span>
+                <strong>{% language "id" %}Rp {{ pembiayaan.uang_muka|floatformat:"0g" }}{% endlanguage %}</strong>
+            </div>
+            <div class="field">
+                <span>Total Pembiayaan</span>
+                <strong>{% language "id" %}Rp {{ pembiayaan.total_pembiayaan|floatformat:"0g" }}{% endlanguage %}</strong>
+            </div>
+            <div class="field">
+                <span>Tenor</span>
+                <strong>{{ jumlah_cicilan }} bulan</strong>
+            </div>
+            <div class="field">
+                <span>Total Cicilan Bulanan</span>
+                <strong>{% language "id" %}Rp {{ cicilan_bulanan|floatformat:"0g" }}{% endlanguage %}</strong>
+            </div>
+            <div class="field">
+                <span>Kontribusi Karyawan ({{ persentase_karyawan|floatformat:0 }}%)</span>
+                <strong>{% language "id" %}Rp {{ potongan_karyawan|floatformat:"0g" }}{% endlanguage %}</strong>
+            </div>
+            <div class="field">
+                <span>Subsidi Perusahaan ({{ persentase_perusahaan|floatformat:0 }}%)</span>
+                <strong>{% language "id" %}Rp {{ subsidi_perusahaan|floatformat:"0g" }}{% endlanguage %}</strong>
+            </div>
+            <div class="field">
+                <span>Jumlah Cicilan Lunas</span>
+                <strong>{{ jumlah_lunas }} bulan</strong>
+            </div>
+            <div class="field">
+                <span>Sisa Cicilan</span>
+                <strong>{{ sisa_cicilan }} bulan</strong>
+            </div>
+            <div class="field">
+                <span>Total Kontribusi Karyawan yang Sudah Dibayar</span>
+                <strong>{% language "id" %}Rp {{ total_dibayar_karyawan|floatformat:"0g" }}{% endlanguage %}</strong>
+            </div>
+            <div class="field">
+                <span>Total Subsidi Perusahaan yang Sudah Dibayar</span>
+                <strong>{% language "id" %}Rp {{ total_dibayar_perusahaan|floatformat:"0g" }}{% endlanguage %}</strong>
+            </div>
+            <div class="field">
+                <span>Total Seluruh Cicilan yang Sudah Dibayar</span>
+                <strong>{% language "id" %}Rp {{ total_dibayar|floatformat:"0g" }}{% endlanguage %}</strong>
+            </div>
+            {% if pembiayaan_baru %}
+            <div class="field">
+                <span>Tanggal Mulai</span>
+                <strong>{{ pembiayaan_baru.tanggal_mulai|date:"d-m-Y" }}</strong>
+            </div>
+            <div class="field">
+                <span>Jatuh Tempo Pertama</span>
+                <strong>{{ pembiayaan_baru.tanggal_jatuh_tempo_pertama|date:"d-m-Y" }}</strong>
+            </div>
+            <div class="field">
+                <span>Persentase DP</span>
+                <strong>{{ pembiayaan_baru.persentase_dp }}%</strong>
+            </div>
+            {% endif %}
+        </div>
+        {% else %}
+        <div class="no-financing">
+            Karyawan ini belum memiliki data pembiayaan rumah.
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="section">
+        <h2>Riwayat Pembayaran Cicilan</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>Periode</th>
+                        <th>Kontribusi Karyawan</th>
+                        <th>Subsidi Perusahaan</th>
+                        <th>Total Cicilan</th>
+                        <th>Status</th>
+                        <th>Tanggal Pembayaran</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for pembayaran in riwayat_pembayaran %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>{{ pembayaran.periode|date:"F Y" }}</td>
+                        <td>{% language "id" %}Rp {{ pembayaran.jumlah_bayar|floatformat:"0g" }}{% endlanguage %}</td>
+                        <td>{% language "id" %}Rp {{ pembayaran.jumlah_subsidi_perusahaan|floatformat:"0g" }}{% endlanguage %}</td>
+                        <td>{% language "id" %}Rp {{ pembayaran.total_cicilan|floatformat:"0g" }}{% endlanguage %}</td>
+                        <td>
+                            {% if pembayaran.status == "LUNAS" %}
+                                <span class="status green">Lunas</span>
+                            {% else %}
+                                <span class="status red">Belum Lunas</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if pembayaran.tanggal_pembayaran %}
+                                {{ pembayaran.tanggal_pembayaran|date:"d-m-Y" }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="empty">
+                            Belum ada riwayat pembayaran.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+    </main>
+</div>
+</body>
+</html>

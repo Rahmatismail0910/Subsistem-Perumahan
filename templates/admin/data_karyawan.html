@@ -1,5 +1,5 @@
 ﻿
-{% load static %}
+{% load static humanize %}
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -132,121 +132,229 @@
             flex-shrink: 0 !important;
             box-sizing: border-box !important;
         }
-</style>
+
+        /* Pencarian dan filter ADMIN */
+        .employee-search {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin: 20px 2mm 14px auto;
+            max-width: 560px;
+        }
+
+        .employee-search input {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .search-icon-button,
+        .filter-icon-button {
+            width: 43px;
+            height: 43px;
+            flex: 0 0 43px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(71, 118, 199, .22);
+            border-radius: 10px;
+            background: rgba(71, 118, 199, .12);
+            color: #244f91;
+            cursor: pointer;
+            transition: background .2s ease, border-color .2s ease;
+        }
+
+        .search-icon-button:hover,
+        .filter-icon-button:hover {
+            background: rgba(71, 118, 199, .22);
+            border-color: rgba(71, 118, 199, .38);
+        }
+
+        .search-icon-button svg,
+        .filter-icon-button svg {
+            width: 20px;
+            height: 20px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .filter-menu {
+            width: min(320px, 100%);
+            margin: -5px 2mm 14px auto;
+            padding: 16px;
+            border: 1px solid #e0e6ef;
+            border-radius: 12px;
+            background: #fff;
+            box-shadow: 0 8px 24px rgba(20, 40, 75, .10);
+        }
+
+        .filter-menu[hidden] {
+            display: none !important;
+        }
+
+        .filter-menu label {
+            display: block;
+            margin: 8px 0 6px;
+            color: #34445c;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .filter-menu select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #dce2ea;
+            border-radius: 8px;
+            background: #fff;
+            color: #26364d;
+        }
+
+        .filter-reset-button {
+            width: 100%;
+            margin-top: 12px;
+            padding: 9px 12px;
+            border: 1px solid #dce2ea;
+            border-radius: 8px;
+            background: #f4f7fb;
+            color: #34445c;
+            cursor: pointer;
+        }
+
+        .filter-reset-button:hover {
+            background: #eaf0f8;
+        }
+
+        @media (max-width: 600px) {
+            .employee-search {
+                max-width: 100%;
+            }
+        }
+
+    
+        /* Samakan ukuran ikon dengan halaman Data Cicilan */
+        .search-icon-button,
+        .filter-icon-button {
+            width: 42px;
+            height: 42px;
+            flex: 0 0 42px;
+            padding: 0;
+            border: 1px solid rgba(52, 64, 84, 0.16);
+            border-radius: 9px;
+            background: rgba(52, 64, 84, 0.06);
+            color: #344054;
+        }
+
+        .search-icon-button svg,
+        .filter-icon-button svg {
+            width: 19px;
+            height: 19px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .search-icon-button:hover,
+        .filter-icon-button:hover {
+            background: rgba(52, 64, 84, 0.12);
+            border-color: rgba(52, 64, 84, 0.24);
+            color: #344054;
+        }
+
+    
+        /* FINAL: Paksa tampilan tombol pencarian dan filter */
+        .employee-search button.search-icon-button,
+        .employee-search button.filter-icon-button {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            box-sizing: border-box !important;
+            width: 42px !important;
+            min-width: 42px !important;
+            max-width: 42px !important;
+            height: 42px !important;
+            min-height: 42px !important;
+            flex: 0 0 42px !important;
+            padding: 0 !important;
+            border: 1px solid rgba(52, 64, 84, 0.16) !important;
+            border-radius: 9px !important;
+            background: rgba(52, 64, 84, 0.06) !important;
+            color: #344054 !important;
+            box-shadow: none !important;
+            cursor: pointer !important;
+            transition: background .2s ease, border-color .2s ease !important;
+        }
+
+        .employee-search button.search-icon-button svg,
+        .employee-search button.filter-icon-button svg {
+            display: block !important;
+            width: 19px !important;
+            min-width: 19px !important;
+            height: 19px !important;
+            fill: none !important;
+            stroke: currentColor !important;
+            stroke-width: 1.8 !important;
+            stroke-linecap: round !important;
+            stroke-linejoin: round !important;
+        }
+
+        .employee-search button.search-icon-button:hover,
+        .employee-search button.filter-icon-button:hover {
+            background: rgba(52, 64, 84, 0.12) !important;
+            border-color: rgba(52, 64, 84, 0.24) !important;
+            color: #344054 !important;
+        }
+
+    
+        .nav-report {
+            width: 100%;
+        }
+        .nav-report summary {
+            list-style: none;
+            cursor: pointer;
+            position: relative;
+            user-select: none;
+        }
+        .nav-report summary::-webkit-details-marker {
+            display: none;
+        }
+        .nav-report summary::after {
+            content: "?";
+            position: absolute;
+            right: 16px;
+        }
+        .nav-report[open] summary::after {
+            content: "?";
+        }
+        .nav-report-submenu {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding: 5px 0 8px 18px;
+        }
+        .nav-report-submenu a {
+            display: block;
+            padding: 9px 12px;
+            border-radius: 7px;
+            color: inherit;
+            text-decoration: none;
+            font-size: 13px;
+            opacity: .85;
+        }
+        .nav-report-submenu a:hover {
+            background: rgba(100, 116, 139, .12);
+            opacity: 1;
+        }
+
+    </style>
 </head>
 <body>
 <div class="admin-layout">
 
-    <aside class="sidebar">
-
-    <div class="brand">
-        <div class="brand-mark">P</div>
-        <div class="brand-name">
-            PT ABC
-            <small>SUBSISTEM PERUMAHAN</small>
-        </div>
-    </div>
-
-    <div class="nav-label">Menu utama</div>
-
-    <nav class="nav-menu">
-        <a href="{% url 'admin_dashboard' %}" class="nav-link">
-            Dashboard
-        </a>
-
-        <a href="{% url 'data_karyawan' %}" class="nav-link active">
-            Data Karyawan
-        </a>
-
-        <a href="#fitur-berikutnya" class="nav-link">
-            Pembiayaan Rumah
-        </a>
-
-        <a href="#fitur-berikutnya" class="nav-link">
-            Data Cicilan
-        </a>
-
-        <a href="#fitur-berikutnya" class="nav-link">
-            Pembayaran
-        </a>
-
-        <a href="#fitur-berikutnya" class="nav-link">
-            Rekap Laporan
-        </a>
-
-        <a href="#fitur-berikutnya" class="nav-link">
-            Notifikasi
-        </a>
-    </nav>
-
-    <div class="sidebar-bottom">
-
-        <div class="admin-profile-dropdown" id="adminProfileDropdown">
-            <div class="dropdown-heading">Profil ADMIN</div>
-
-            <div class="dropdown-profile">
-                <div class="dropdown-avatar">
-                    {{ request.user.employee.nama_lengkap|first|upper }}
-                </div>
-
-                <div class="dropdown-user-info">
-                    <strong>{{ request.user.employee.nama_lengkap }}</strong>
-                    <span>ADMIN Operasional</span>
-                </div>
-            </div>
-
-            <div class="dropdown-details">
-                <div class="detail-row">
-                    <span>ID Karyawan</span>
-                    <strong>{{ request.user.employee.id_karyawan }}</strong>
-                </div>
-
-                <div class="detail-row">
-                    <span>Username</span>
-                    <strong>{{ request.user.username }}</strong>
-                </div>
-
-                <div class="detail-row">
-                    <span>Email</span>
-                    <strong>{{ request.user.email }}</strong>
-                </div>
-
-                <div class="detail-row">
-                    <span>Jenis Akun</span>
-                    <strong>{{ request.user.jenis_akun }}</strong>
-                </div>
-            </div>
-
-            <form method="post" action="{% url 'logout' %}">
-                {% csrf_token %}
-                <button type="submit" class="dropdown-logout">
-                    Keluar dari Akun
-                </button>
-            </form>
-        </div>
-
-        <button
-            type="button"
-            class="admin-profile admin-profile-trigger"
-            id="adminProfileButton"
-            aria-expanded="false"
-            aria-controls="adminProfileDropdown"
-        >
-            <div class="avatar">
-                {{ request.user.employee.nama_lengkap|first|upper }}
-            </div>
-
-            <div class="profile-info">
-                <strong>ADMIN Operasional</strong>
-                <span>{{ request.user.employee.nama_lengkap }}</span>
-            </div>
-
-            
-        </button>
-
-    </div>
-
-</aside>
+    {% include "admin/partials/sidebar.html" %}
 
     <main class="main-content">
         <header class="topbar">
@@ -307,22 +415,54 @@
                 </span>
             </div>
 
-            <form method="get" class="employee-search">
+                        <form method="get" class="employee-search" id="formPencarianKaryawan">
                 <input
                     type="search"
                     name="q"
+                    id="cariKaryawan"
                     value="{{ kata_kunci }}"
-                    placeholder="Cari berdasarkan nama karyawan..."
-                    aria-label="Cari nama karyawan"
+                    placeholder="Cari ID atau nama karyawan..."
+                    aria-label="Cari ID atau nama karyawan"
                 >
-                <button type="submit">Cari</button>
-
+                <button type="submit" class="search-icon-button" aria-label="Cari">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="10.8" cy="10.8" r="6.8"></circle>
+                        <path d="m16 16 5 5"></path>
+                    </svg>
+                </button>
+                <button type="button" class="filter-icon-button" id="tombolFilterKaryawan"
+                        aria-label="Buka filter" aria-expanded="false">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M3 5h18l-7 8v6l-4 2v-8L3 5z"></path>
+                    </svg>
+                </button>
                 {% if kata_kunci %}
-                    <a href="{% url 'data_karyawan' %}" class="reset-search">
-                        Reset
-                    </a>
+                    <a href="{% url 'data_karyawan' %}" class="reset-search">Reset</a>
                 {% endif %}
             </form>
+
+            <div class="filter-menu" id="menuFilterKaryawan" hidden>
+                <label for="filterGolonganKaryawan">Golongan</label>
+                <select id="filterGolonganKaryawan">
+                    <option value="SEMUA">Semua golongan</option>
+                    <option value="I">Golongan I</option>
+                    <option value="II">Golongan II</option>
+                    <option value="III">Golongan III</option>
+                    <option value="IV">Golongan IV</option>
+                </select>
+
+                <label for="filterStatusKaryawan">Status pembayaran bulan ini</label>
+                <select id="filterStatusKaryawan">
+                    <option value="SEMUA">Semua status</option>
+                    <option value="SUDAH_LUNAS">Sudah lunas</option>
+                    <option value="BELUM_LUNAS">Belum lunas</option>
+                </select>
+
+                <button type="button" class="filter-reset-button" id="resetFilterKaryawan">
+                    Reset filter
+                </button>
+            </div>
+
 
             <div class="search-result">
                 {% if kata_kunci %}
@@ -352,7 +492,11 @@
 
                     <tbody>
                         {% for pegawai in daftar_pegawai %}
-                        <tr>
+                        <tr
+                            data-search="{{ pegawai.id_karyawan }} {{ pegawai.nama_lengkap }} {{ pegawai.golongan }} {{ pegawai.nama_bank }} {{ pegawai.nomor_rekening }}"
+                            data-grade="{{ pegawai.golongan }}"
+                            data-status="{{ pegawai.status_filter }}"
+                        >
                             <td>{{ forloop.counter }}</td>
 
                             <td class="employee-id">
@@ -368,23 +512,23 @@
                             </td>
 
                             <td class="salary">
-                                Rp {{ pegawai.gaji|floatformat:0 }}
+                                Rp {{ pegawai.gaji|floatformat:0|intcomma }}
                             </td>
 
                             <td class="salary">
-                                {% if pegawai.cicilan_bulanan %}
-                                    Rp {{ pegawai.cicilan_bulanan|floatformat:0 }}
+                                {% if pegawai.ringkasan_pembiayaan.cicilan_bulanan %}
+                                    Rp {{ pegawai.ringkasan_pembiayaan.cicilan_bulanan|floatformat:0|intcomma }}
                                 {% else %}
                                     Belum ditentukan
                                 {% endif %}
                             </td>
 
                             <td class="salary">
-                                Rp {{ pegawai.potongan_karyawan|floatformat:0 }}
+                                Rp {{ pegawai.ringkasan_pembiayaan.potongan_karyawan|floatformat:0|intcomma }}
                             </td>
 
                             <td class="salary">
-                                Rp {{ pegawai.subsidi_perusahaan|floatformat:0 }}
+                                Rp {{ pegawai.ringkasan_pembiayaan.subsidi_perusahaan|floatformat:0|intcomma }}
                             </td>
 
                             <td>
@@ -426,6 +570,57 @@
 </div>
 
 <script>
+
+    // Pencarian dan filter tabel Data Karyawan
+    (() => {
+        const input = document.getElementById("cariKaryawan");
+        const toggle = document.getElementById("tombolFilterKaryawan");
+        const menu = document.getElementById("menuFilterKaryawan");
+        const grade = document.getElementById("filterGolonganKaryawan");
+        const status = document.getElementById("filterStatusKaryawan");
+        const reset = document.getElementById("resetFilterKaryawan");
+        const table = document.querySelector(".employee-table");
+        if (!input || !toggle || !menu || !grade || !status || !table) return;
+
+        const rows = [...table.querySelectorAll("tbody tr[data-search]")];
+        const result = document.querySelector(".search-result");
+        const count = document.querySelector(".panel-header .count-label");
+
+        function applyFilter() {
+            const keyword = input.value.trim().toLowerCase();
+            let visible = 0;
+
+            rows.forEach(row => {
+                const matchSearch = (row.dataset.search || "").toLowerCase().includes(keyword);
+                const matchGrade = grade.value === "SEMUA" || row.dataset.grade === grade.value;
+                const matchStatus = status.value === "SEMUA" || row.dataset.status === status.value;
+                const show = matchSearch && matchGrade && matchStatus;
+                row.hidden = !show;
+                if (show) visible++;
+            });
+
+            if (count) count.textContent = visible + " Karyawan";
+            if (result) result.textContent = "Menampilkan " + visible + " dari " + rows.length + " karyawan.";
+        }
+
+        toggle.addEventListener("click", () => {
+            menu.hidden = !menu.hidden;
+            toggle.setAttribute("aria-expanded", String(!menu.hidden));
+        });
+
+        input.addEventListener("input", applyFilter);
+        grade.addEventListener("change", applyFilter);
+        status.addEventListener("change", applyFilter);
+
+        reset.addEventListener("click", () => {
+            grade.value = "SEMUA";
+            status.value = "SEMUA";
+            applyFilter();
+        });
+
+        applyFilter();
+    })();
+
     const adminProfileButton = document.getElementById("adminProfileButton");
     const adminProfileDropdown = document.getElementById("adminProfileDropdown");
 
@@ -458,6 +653,12 @@
 
 </body>
 </html>
+
+
+
+
+
+
 
 
 

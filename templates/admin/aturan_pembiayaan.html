@@ -1,0 +1,254 @@
+﻿
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard ADMIN | Subsistem Perumahan PT ABC</title>
+    <link rel="stylesheet" href="{% static 'css/admin.css' %}">
+    <style>
+        .employee-search {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin: 20px 2mm 14px auto;
+            max-width: 520px;
+        }
+
+        .employee-search input {
+            flex: 1;
+            min-width: 0;
+            padding: 12px 15px;
+            border: 1px solid #dce2ea;
+            border-radius: 9px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .employee-search input:focus {
+            border-color: #4776c7;
+            box-shadow: 0 0 0 3px rgba(71, 118, 199, 0.12);
+        }
+
+        .employee-search button,
+        .reset-search {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 9px;
+            background: #244f91;
+            color: white;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .reset-search {
+            background: #edf1f6;
+            color: #344054;
+        }
+
+        .search-result {
+            margin: 0 0 14px 2mm;
+            color: #667085;
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            .employee-search {
+                max-width: 100%;
+            }
+        }
+    
+        .nav-report {
+            width: 100%;
+        }
+        .nav-report summary {
+            list-style: none;
+            cursor: pointer;
+            position: relative;
+            user-select: none;
+        }
+        .nav-report summary::-webkit-details-marker {
+            display: none;
+        }
+        .nav-report summary::after {
+            content: "?";
+            position: absolute;
+            right: 16px;
+        }
+        .nav-report[open] summary::after {
+            content: "?";
+        }
+        .nav-report-submenu {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding: 5px 0 8px 18px;
+        }
+        .nav-report-submenu a {
+            display: block;
+            padding: 9px 12px;
+            border-radius: 7px;
+            color: inherit;
+            text-decoration: none;
+            font-size: 13px;
+            opacity: .85;
+        }
+        .nav-report-submenu a:hover {
+            background: rgba(100, 116, 139, .12);
+            opacity: 1;
+        }
+
+    </style>
+</head>
+<body>
+<div class="admin-layout">
+
+
+{% include "admin/partials/sidebar.html" %}
+
+    <main class="main-content">
+    <header class="topbar">
+        <div>
+            <div class="breadcrumb">
+                Beranda / <a href="{% url 'admin_dashboard' %}">Dashboard</a>
+                / <strong>Aturan Pembiayaan</strong>
+            </div>
+            <div class="topbar-title">Aturan Pembiayaan Rumah</div>
+        </div>
+        <div class="topbar-right">
+            <div class="date-chip">Pengaturan Pembiayaan</div>
+        </div>
+    </header>
+
+    <section class="welcome">
+        <h1>Aturan Pembiayaan Rumah</h1>
+        <p>Atur persentase uang muka, tenor cicilan, dan tanggal jatuh tempo berdasarkan golongan karyawan.</p>
+    </section>
+
+    <section class="content-section" style="margin-top:24px;">
+        <div class="section-heading">
+            <h2>{% if aturan_diedit %}Edit Aturan{% else %}Tambah Aturan{% endif %}</h2>
+            <p>Setiap golongan hanya memiliki satu aturan pembiayaan.</p>
+        </div>
+
+        <form method="post"
+              style="background:white;padding:24px;border-radius:12px;border:1px solid #e5e7eb;">
+            {% csrf_token %}
+            {% if aturan_diedit %}
+                <input type="hidden" name="aturan_id" value="{{ aturan_diedit.pk }}">
+            {% endif %}
+
+            {% for field in form %}
+                <div class="form-group" style="margin-bottom:18px;">
+                    <label for="{{ field.id_for_label }}" style="display:block;font-weight:600;margin-bottom:7px;">
+                        {{ field.label }}
+                    </label>
+                    {{ field }}
+                    {% if field.help_text %}
+                        <small>{{ field.help_text }}</small>
+                    {% endif %}
+                    {% for error in field.errors %}
+                        <div style="color:#dc2626;margin-top:5px;">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+
+            {% if form.non_field_errors %}
+                <div style="color:#dc2626;margin-bottom:12px;">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <button type="submit" class="submit-button">
+                {% if aturan_diedit %}Simpan Perubahan{% else %}Simpan Aturan{% endif %}
+            </button>
+            {% if aturan_diedit %}
+                <a href="{% url 'aturan_pembiayaan_admin' %}" style="margin-left:12px;">Batal</a>
+            {% endif %}
+        </form>
+    </section>
+
+    <section class="content-section" style="margin-top:30px;">
+        <div class="section-heading">
+            <h2>Daftar Aturan per Golongan</h2>
+            <p>Ketentuan yang digunakan saat karyawan memilih rumah.</p>
+        </div>
+
+        <div style="overflow-x:auto;background:white;border-radius:12px;border:1px solid #e5e7eb;">
+            <table style="width:100%;border-collapse:collapse;min-width:700px;">
+                <thead>
+                    <tr>
+                        <th style="padding:14px;text-align:left;">Golongan</th>
+                        <th style="padding:14px;text-align:left;">Persentase DP</th>
+                        <th style="padding:14px;text-align:left;">Tenor</th>
+                        <th style="padding:14px;text-align:left;">Tanggal Jatuh Tempo</th>
+                        <th style="padding:14px;text-align:left;">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for aturan in daftar_aturan %}
+                    <tr style="border-top:1px solid #e5e7eb;">
+                        <td style="padding:14px;">Golongan {{ aturan.golongan }}</td>
+                        <td style="padding:14px;">{{ aturan.persentase_dp }}%</td>
+                        <td style="padding:14px;">{{ aturan.tenor_bulan }} bulan</td>
+                        <td style="padding:14px;">Tanggal {{ aturan.tanggal_jatuh_tempo }}</td>
+                        <td style="padding:14px;">
+                            <a href="{% url 'aturan_pembiayaan_admin' %}?aturan_id={{ aturan.pk }}">Edit</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="empty-state" style="padding:30px;text-align:center;">
+                            Belum ada aturan pembiayaan. Tambahkan aturan untuk Golongan I sampai IV.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section style="margin-top:24px;">
+        <a href="{% url 'kelola_rumah' %}">Kembali ke Katalog Rumah</a>
+    </section>
+</main>
+</div>
+
+<script>
+    const adminProfileButton = document.getElementById("adminProfileButton");
+    const adminProfileDropdown = document.getElementById("adminProfileDropdown");
+
+    adminProfileButton.addEventListener("click", function () {
+        const isOpen = adminProfileDropdown.classList.toggle("show");
+
+        adminProfileButton.setAttribute(
+            "aria-expanded",
+            isOpen ? "true" : "false"
+        );
+    });
+
+    document.addEventListener("click", function (event) {
+        if (
+            !adminProfileButton.contains(event.target) &&
+            !adminProfileDropdown.contains(event.target)
+        ) {
+            adminProfileDropdown.classList.remove("show");
+            adminProfileButton.setAttribute("aria-expanded", "false");
+        }
+    });
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+            adminProfileDropdown.classList.remove("show");
+            adminProfileButton.setAttribute("aria-expanded", "false");
+        }
+    });
+</script>
+
+</body>
+</html>
+
+
+
+
+
